@@ -132,7 +132,9 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 .menu .ext{width:14px;height:14px;margin-top:4px;color:var(--fg-mute)}
 .menu hr{margin:6px 4px;border:0;border-top:1px solid var(--line)}
 .mcp{position:absolute;top:calc(100% + 6px);right:0;z-index:15;width:400px;padding:18px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface)}
-.mcp h2{margin:0 0 4px;font-size:16px;line-height:1.4}
+.title-row.wrapped :is(.menu,.mcp){left:0;right:auto}
+/* the heading keeps clear of the close button */
+.mcp h2{margin:0 0 4px;padding-right:28px;font-size:16px;line-height:1.4}
 .mcp p{margin:0 0 12px;font-size:14.5px;line-height:1.5;color:var(--fg-dim)}
 .mcp p.after{margin:12px 0 0}
 .cmd{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-family:var(--mono);font-size:12.5px;line-height:1.5}
@@ -186,8 +188,11 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 .table{width:100%;margin:20px 0 22px;border-collapse:collapse}
 .table th{padding:0 16px 10px 0;border-bottom:1px solid var(--line-strong);text-align:left;font-size:14.5px;font-weight:700;color:var(--fg)}
 .table td{padding:13px 16px 13px 0;border-bottom:1px solid var(--line);vertical-align:top;font-size:16px;line-height:1.5;color:var(--fg-dim)}
-.table td:first-child{width:42%;color:var(--fg)}
+.table td:first-child{color:var(--fg)}
+.table:not(:has(th:nth-child(3))) td:first-child{width:42%}
 .table td.none{font-style:italic;color:var(--fg-mute)}
+/* in a table an identifier keeps its line while the table has room; it breaks anywhere only on phones */
+.table code{overflow-wrap:break-word}
 
 /* the annotated example: YAML on the left, a leader from each line that matters to its note on the right */
 .example{--w:min(820px,100cqi + 96px);width:var(--w);margin:32px 0 32px calc((min(720px,100cqi) - var(--w)) / 2);border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
@@ -239,7 +244,7 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 .pager .dir{display:flex;align-items:center;gap:6px;font-size:14.5px;color:var(--fg-mute)}
 .pager .ttl{font-size:19px;font-weight:700;line-height:1.3;text-decoration:underline;text-decoration-color:transparent;transition:text-decoration-color .15s}
 .pager a:hover .ttl{text-decoration-color:var(--fg-mute)}
-.pager .next{align-items:flex-end;text-align:right}
+.pager .next{grid-column:2;align-items:flex-end;text-align:right}
 .pager .next .dir{color:var(--accent)}
 
 /* on this page: a compact list on a hairline; the section being read holds the teal segment */
@@ -322,10 +327,23 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
   .actions{width:100%}
   .menu,.mcp{left:0;right:auto;width:min(400px,calc(100vw - 40px))}
   .pager{grid-template-columns:1fr}
+  .pager .next{grid-column:1}
   .table td:first-child{width:auto}
+  .table code{overflow-wrap:anywhere}
   .example{--w:100cqi}
   .plate pre{font-size:12.5px}
   .prose .lede{font-size:19px}
+}
+@media (max-width:640px){
+  /* a table of three columns or more becomes one card per row: the first cell is its title, the others label / value lines */
+  .table.cards thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .table.cards,.table.cards tbody,.table.cards tr{display:block}
+  .table.cards tr{padding:14px 0;border-bottom:1px solid var(--line)}
+  .table.cards tbody tr:first-child{border-top:1px solid var(--line-strong)}
+  .table.cards td{display:grid;grid-template-columns:7em minmax(0,1fr);gap:0 12px;align-items:baseline;width:auto;padding:3px 0;border:0}
+  .table.cards td::before{content:attr(data-label) / "";font-size:14.5px;line-height:1.5;color:var(--fg-mute)}
+  .table.cards td:first-child{display:block;padding:0 0 6px}
+  .table.cards td:first-child::before{content:none}
 }
 @media (max-width:420px){
   .choice{padding:0 11px 0 9px}
@@ -628,6 +646,26 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
     b.copiedTimer = setTimeout(() => icon.setAttribute('href', '#i-copy'), 1600);
   }));
 
+  // A table of three columns or more becomes one card per row on a phone: each cell carries its column's name,
+  // and its content goes in a span so the label and the value sit side by side.
+  $$('.prose .table').forEach((table) => {
+    const heads = $$('th', table).map((th) => th.textContent);
+    if (heads.length < 3) return;
+    table.classList.add('cards');
+    // A table shown as blocks loses its table semantics in some browsers, so the roles are stated.
+    table.setAttribute('role', 'table');
+    $$('thead, tbody', table).forEach((g) => g.setAttribute('role', 'rowgroup'));
+    $$('tr', table).forEach((tr) => tr.setAttribute('role', 'row'));
+    $$('th', table).forEach((th) => th.setAttribute('role', 'columnheader'));
+    $$('tbody tr', table).forEach((tr) => [...tr.cells].forEach((td, i) => {
+      td.setAttribute('role', 'cell');
+      td.dataset.label = heads[i];
+      const value = document.createElement('span');
+      value.append(...td.childNodes);
+      td.append(value);
+    }));
+  });
+
   // Each section heading carries a link to itself; following it also copies the address.
   $$('.prose :is(h2,h3)[id]').forEach((h) => {
     const a = document.createElement('a');
@@ -647,6 +685,9 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
   const toggle = $('[data-menu-toggle]');
   const mcp = $('#mcp');
   const items = () => $$('[role="menuitem"]', menu);
+  // A long title pushes the actions onto their own line, at the left: the menu then opens from there.
+  const titleRow = $('.title-row');
+  new ResizeObserver(() => titleRow.classList.toggle('wrapped', $('.actions', titleRow).offsetTop >= $('h1', titleRow).offsetTop + $('h1', titleRow).offsetHeight)).observe(titleRow);
   const closeMenu = (focus) => { menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); if (focus) toggle.focus(); };
   const openMenu = () => { mcp.hidden = true; menu.hidden = false; toggle.setAttribute('aria-expanded', 'true'); items()[0].focus(); };
   toggle.addEventListener('click', () => (menu.hidden ? openMenu() : closeMenu(false)));
