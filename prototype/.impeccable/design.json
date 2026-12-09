@@ -1,0 +1,613 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T01:26:34.791Z",
+  "title": "Design System: workflow-manual",
+  "extensions": {
+    "themes": {
+      "mechanism": "One token set on :root, each color a light-dark(light, dark) pair; color-scheme is light dark, pinned by data-theme=\"light\" or \"dark\" on <html>.",
+      "default": "localStorage \"theme\" if it is \"light\" or \"dark\", else prefers-color-scheme; set by an inline script in <head> before first paint.",
+      "toggle": "Masthead icon button (under 900px, a labelled item in the drawer's bottom bar, \"Dark theme\" or \"Light theme\"): moon in light, sun in dark; aria-label names the theme it switches to; the click stores the choice. With nothing stored the page follows system changes live.",
+      "themeColor": {
+        "light": "#f2f8f8",
+        "dark": "#0b0f0f"
+      },
+      "favicon": "favicon.svg: the mark with its own prefers-color-scheme switch (ink and deep teal on light, light ink and bright teal on dark)."
+    },
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "light-dark(oklch(0.975 0.006 195), oklch(0.165 0.006 195))",
+        "light": "oklch(0.975 0.006 195)",
+        "dark": "oklch(0.165 0.006 195)",
+        "lightHex": "#f2f8f8",
+        "darkHex": "#0b0f0f",
+        "tonalRamp": [
+          "oklch(0.165 0.006 195)",
+          "oklch(0.245 0.008 195)",
+          "oklch(0.400 0.012 195)",
+          "oklch(0.520 0.015 195)",
+          "oklch(0.635 0.013 195)",
+          "oklch(0.790 0.011 195)",
+          "oklch(0.880 0.010 195)",
+          "oklch(0.975 0.006 195)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Sheet",
+        "canonical": "light-dark(oklch(0.995 0.002 195), oklch(0.205 0.007 195))",
+        "light": "oklch(0.995 0.002 195)",
+        "dark": "oklch(0.205 0.007 195)",
+        "lightHex": "#fcfefe",
+        "darkHex": "#141818",
+        "tonalRamp": [
+          "oklch(0.165 0.006 195)",
+          "oklch(0.245 0.008 195)",
+          "oklch(0.400 0.012 195)",
+          "oklch(0.520 0.015 195)",
+          "oklch(0.635 0.013 195)",
+          "oklch(0.790 0.011 195)",
+          "oklch(0.880 0.010 195)",
+          "oklch(0.975 0.006 195)"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Tint",
+        "canonical": "light-dark(oklch(0.945 0.010 195), oklch(0.245 0.008 195))",
+        "light": "oklch(0.945 0.010 195)",
+        "dark": "oklch(0.245 0.008 195)",
+        "lightHex": "#e6efef",
+        "darkHex": "#1c2222",
+        "tonalRamp": [
+          "oklch(0.165 0.006 195)",
+          "oklch(0.245 0.008 195)",
+          "oklch(0.400 0.012 195)",
+          "oklch(0.520 0.015 195)",
+          "oklch(0.635 0.013 195)",
+          "oklch(0.790 0.011 195)",
+          "oklch(0.880 0.010 195)",
+          "oklch(0.975 0.006 195)"
+        ]
+      },
+      "hover": {
+        "role": "neutral",
+        "displayName": "Hover",
+        "canonical": "light-dark(oklch(0.930 0.012 195), oklch(0.275 0.010 195))",
+        "light": "oklch(0.930 0.012 195)",
+        "dark": "oklch(0.275 0.010 195)",
+        "lightHex": "#dfeaea",
+        "darkHex": "#222929",
+        "tonalRamp": [
+          "oklch(0.165 0.006 195)",
+          "oklch(0.245 0.008 195)",
+          "oklch(0.400 0.012 195)",
+          "oklch(0.520 0.015 195)",
+          "oklch(0.635 0.013 195)",
+          "oklch(0.790 0.011 195)",
+          "oklch(0.880 0.010 195)",
+          "oklch(0.975 0.006 195)"
+        ]
+      },
+      "selected": {
+        "role": "neutral",
+        "displayName": "Selected",
+        "canonical": "light-dark(oklch(0.935 0.034 195), oklch(0.305 0.045 195))",
+        "light": "oklch(0.935 0.034 195)",
+        "dark": "oklch(0.305 0.045 195)",
+        "lightHex": "#d0f1f0",
+        "darkHex": "#0c3636",
+        "tonalRamp": [
+          "oklch(0.200 0.030 195)",
+          "oklch(0.305 0.045 195)",
+          "oklch(0.420 0.050 195)",
+          "oklch(0.540 0.050 195)",
+          "oklch(0.660 0.045 195)",
+          "oklch(0.780 0.040 195)",
+          "oklch(0.880 0.034 195)",
+          "oklch(0.950 0.020 195)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "light-dark(oklch(0.880 0.010 195), oklch(0.305 0.010 195))",
+        "light": "oklch(0.880 0.010 195)",
+        "dark": "oklch(0.305 0.010 195)",
+        "lightHex": "#d0dad9",
+        "darkHex": "#293131",
+        "tonalRamp": [
+          "oklch(0.165 0.006 195)",
+          "oklch(0.245 0.008 195)",
+          "oklch(0.400 0.012 195)",
+          "oklch(0.520 0.015 195)",
+          "oklch(0.635 0.013 195)",
+          "oklch(0.790 0.011 195)",
+          "oklch(0.880 0.010 195)",
+          "oklch(0.975 0.006 195)"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "light-dark(oklch(0.780 0.014 195), oklch(0.400 0.012 195))",
+        "light": "oklch(0.780 0.014 195)",
+        "dark": "oklch(0.400 0.012 195)",
+        "lightHex": "#aebaba",
+        "darkHex": "#414a4a",
+        "tonalRamp": [
+          "oklch(0.165 0.006 195)",
+          "oklch(0.245 0.008 195)",
+          "oklch(0.400 0.012 195)",
+          "oklch(0.520 0.015 195)",
+          "oklch(0.635 0.013 195)",
+          "oklch(0.790 0.011 195)",
+          "oklch(0.880 0.010 195)",
+          "oklch(0.975 0.006 195)"
+        ]
+      },
+      "fg": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "light-dark(oklch(0.250 0.020 195), oklch(0.955 0.006 195))",
+        "light": "oklch(0.250 0.020 195)",
+        "dark": "oklch(0.955 0.006 195)",
+        "lightHex": "#162525",
+        "darkHex": "#ecf1f1",
+        "tonalRamp": [
+          "oklch(0.165 0.006 195)",
+          "oklch(0.245 0.008 195)",
+          "oklch(0.400 0.012 195)",
+          "oklch(0.520 0.015 195)",
+          "oklch(0.635 0.013 195)",
+          "oklch(0.790 0.011 195)",
+          "oklch(0.880 0.010 195)",
+          "oklch(0.975 0.006 195)"
+        ]
+      },
+      "fg-dim": {
+        "role": "neutral",
+        "displayName": "Ink Dim",
+        "canonical": "light-dark(oklch(0.400 0.020 195), oklch(0.790 0.011 195))",
+        "light": "oklch(0.400 0.020 195)",
+        "dark": "oklch(0.790 0.011 195)",
+        "lightHex": "#3b4b4b",
+        "darkHex": "#b3bdbd",
+        "tonalRamp": [
+          "oklch(0.165 0.006 195)",
+          "oklch(0.245 0.008 195)",
+          "oklch(0.400 0.012 195)",
+          "oklch(0.520 0.015 195)",
+          "oklch(0.635 0.013 195)",
+          "oklch(0.790 0.011 195)",
+          "oklch(0.880 0.010 195)",
+          "oklch(0.975 0.006 195)"
+        ]
+      },
+      "fg-mute": {
+        "role": "neutral",
+        "displayName": "Ink Mute",
+        "canonical": "light-dark(oklch(0.520 0.015 195), oklch(0.635 0.013 195))",
+        "light": "oklch(0.520 0.015 195)",
+        "dark": "oklch(0.635 0.013 195)",
+        "lightHex": "#5f6c6b",
+        "darkHex": "#828d8d",
+        "tonalRamp": [
+          "oklch(0.165 0.006 195)",
+          "oklch(0.245 0.008 195)",
+          "oklch(0.400 0.012 195)",
+          "oklch(0.520 0.015 195)",
+          "oklch(0.635 0.013 195)",
+          "oklch(0.790 0.011 195)",
+          "oklch(0.880 0.010 195)",
+          "oklch(0.975 0.006 195)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Manual Teal",
+        "canonical": "light-dark(oklch(0.500 0.100 195), oklch(0.780 0.125 195))",
+        "light": "oklch(0.500 0.100 195)",
+        "dark": "oklch(0.780 0.125 195)",
+        "lightHex": "#007475",
+        "darkHex": "#2ed0d0",
+        "tonalRamp": [
+          "oklch(0.300 0.060 195)",
+          "oklch(0.400 0.080 195)",
+          "oklch(0.500 0.100 195)",
+          "oklch(0.560 0.100 195)",
+          "oklch(0.640 0.090 195)",
+          "oklch(0.780 0.125 195)",
+          "oklch(0.880 0.070 195)",
+          "oklch(0.950 0.030 195)"
+        ]
+      },
+      "accent-dim": {
+        "role": "primary",
+        "displayName": "Teal Edge",
+        "canonical": "light-dark(oklch(0.640 0.090 195), oklch(0.560 0.100 195))",
+        "light": "oklch(0.640 0.090 195)",
+        "dark": "oklch(0.560 0.100 195)",
+        "lightHex": "#3b9d9d",
+        "darkHex": "#008687",
+        "tonalRamp": [
+          "oklch(0.300 0.060 195)",
+          "oklch(0.400 0.080 195)",
+          "oklch(0.500 0.100 195)",
+          "oklch(0.560 0.100 195)",
+          "oklch(0.640 0.090 195)",
+          "oklch(0.780 0.125 195)",
+          "oklch(0.880 0.070 195)",
+          "oklch(0.950 0.030 195)"
+        ]
+      },
+      "on-accent": {
+        "role": "primary",
+        "displayName": "On Teal",
+        "canonical": "light-dark(oklch(0.990 0.003 195), oklch(0.165 0.006 195))",
+        "light": "oklch(0.990 0.003 195)",
+        "dark": "oklch(0.165 0.006 195)",
+        "lightHex": "#fafcfc",
+        "darkHex": "#0b0f0f",
+        "tonalRamp": [
+          "oklch(0.300 0.060 195)",
+          "oklch(0.400 0.080 195)",
+          "oklch(0.500 0.100 195)",
+          "oklch(0.560 0.100 195)",
+          "oklch(0.640 0.090 195)",
+          "oklch(0.780 0.125 195)",
+          "oklch(0.880 0.070 195)",
+          "oklch(0.950 0.030 195)"
+        ]
+      }
+    },
+    "oneOffColors": [
+      {
+        "name": "search-backdrop",
+        "value": "oklch(0.2 0.01 195 / .55)",
+        "purpose": "Dims the page behind the search dialog, both themes."
+      },
+      {
+        "name": "drawer-scrim",
+        "value": "color-mix(in oklch, var(--bg) 70%, transparent)",
+        "purpose": "Covers the page behind the phone chapter drawer."
+      }
+    ],
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The chapter title, once per page, sharing its line with the page actions; balanced wrap. 38px under 900px."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section heads; each is an entry in the rail. 56px above, 12px below."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "The opening paragraph, in fg, stating the rule. 19px under 900px."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Chapter names in the Previous / Next row."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose in fg-dim, max 36em, 20px between paragraphs. Table cells 16px / 1.5."
+      },
+      "note": {
+        "displayName": "Note",
+        "purpose": "Plate notes (heading 700 at 15px / 22px), toast, search results, feedback reply."
+      },
+      "ui": {
+        "displayName": "UI",
+        "purpose": "Sidebar links, buttons, feedback choices, metadata, table heads (700)."
+      },
+      "group-title": {
+        "displayName": "Group title",
+        "purpose": "Sidebar part names at 15px: sentence case, 700, fg, a step above their 14.5px chapters. Never uppercase. The On this page heading takes the same weight and line at 13.5px."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Menu descriptions, result chapter names, search footer, On this page entries (1.45 line; 15px in the strip panel)."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "The plate YAML on a 22px line; 12.5px under 900px. Inline code 0.84em on a raised chip."
+      },
+      "code-small": {
+        "displayName": "Code small",
+        "purpose": "File name in the plate bar, the MCP command, code in note headings (500)."
+      },
+      "key": {
+        "displayName": "Key",
+        "purpose": "kbd keys."
+      }
+    },
+    "fonts": [
+      {
+        "family": "Source Serif 4",
+        "files": "fonts/source-serif-4-{latin,latin-ext}.woff2 and -italic-{latin,latin-ext}.woff2",
+        "weights": "400 700 variable",
+        "opticalSize": "opsz 8 to 60, applied automatically (finer at heading sizes, sturdier at 13.5px)",
+        "fallback": "Georgia, serif",
+        "display": "swap",
+        "preload": "latin roman"
+      },
+      {
+        "family": "JetBrains Mono",
+        "files": "fonts/jetbrains-mono-{latin,latin-ext}.woff2",
+        "weights": "100 800 variable",
+        "display": "swap"
+      }
+    ],
+    "shadows": [
+      {
+        "name": "selected-result-ring",
+        "value": "inset 0 0 0 1px var(--accent-dim)",
+        "purpose": "State outline on the selected search result. Not elevation; the system has no drop shadows."
+      }
+    ],
+    "focus": {
+      "value": "outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px",
+      "inset": "outline-offset: -2px inside the page menu (with a hover ground) and the results list"
+    },
+    "icons": {
+      "family": "Inline SVG symbols, 24px grid, stroke currentColor, stroke-width 1.75, round caps and joins, 16px (18px on feedback choices)",
+      "set": [
+        "search",
+        "github",
+        "moon",
+        "sun",
+        "copy",
+        "chevron",
+        "share",
+        "file",
+        "chat",
+        "plug",
+        "ext",
+        "pencil",
+        "left",
+        "right",
+        "menu",
+        "x",
+        "smile",
+        "meh",
+        "frown"
+      ]
+    },
+    "mark": {
+      "drawing": "Two hollow nodes (r 2.4 at 5,6 and 5,18) joined by S-curves to a filled teal node (r 2.4 at 19,12) on a 24px grid, stroke 1.75 in fg; favicon at stroke 1.9.",
+      "wordmark": "\"workflow\" 700 in fg, \"manual\" 400 in fg-dim, 17px, -0.01em on the bold word."
+    },
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Drawer, strip chevron, toast."
+      },
+      {
+        "name": "duration-hover",
+        "value": "150ms",
+        "purpose": "Background, color and border on hover."
+      },
+      {
+        "name": "duration-rail-text",
+        "value": "200ms",
+        "purpose": "Sidebar chapter link and On this page entry text and hairline color."
+      },
+      {
+        "name": "duration-drawer",
+        "value": "300ms",
+        "purpose": "Phone chapter drawer sliding in."
+      },
+      {
+        "name": "duration-chevron",
+        "value": "200ms",
+        "purpose": "Section strip chevron turning when opened."
+      },
+      {
+        "name": "duration-toast",
+        "value": "200ms fade, 300ms 8px rise; leaves after 2.2s",
+        "purpose": "Toast."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition-duration: 0s",
+        "purpose": "Every transition cut under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "rail-to-strip",
+        "value": "1240px",
+        "purpose": "Below: rail column drops; On this page becomes a sticky 46px strip under the masthead, full-bleed with a bottom hairline, aligned to the 720px article; its row is the label On this page at 15px / 400 in fg-mute, a 2px x 18px accent segment, the current section name at 15px / 700 and a chevron; open, the same list at 15px with 7px vertical padding. Scroll padding masthead + 72px."
+      },
+      {
+        "name": "drawer",
+        "value": "900px",
+        "purpose": "Below: one column; sidebar becomes a min(320px, 86vw) drawer over a scrim; search collapses to an icon; repo name hides; content padding 36px 20px 72px; title 38px; pager one column."
+      },
+      {
+        "name": "plate-stack",
+        "value": "780px (container query on the plate)",
+        "purpose": "Below: notes stack under the code behind a dashed divider, leaders hide, each annotated line gets an inline 18px teal number chip; code scrolls sideways."
+      },
+      {
+        "name": "tight-choices",
+        "value": "420px",
+        "purpose": "Feedback choices tighten their padding."
+      }
+    ],
+    "layout": {
+      "masthead": "56px, sticky, columns 264px / 1fr / auto",
+      "sidebar": "264px, sticky, own scroll",
+      "rail": "248px, sticky",
+      "article": "720px",
+      "measure": "36em",
+      "contentPadding": "56px 64px 96px; 36px 20px 72px under 900px",
+      "plate": "min(820px, 100cqi + 96px), centered on the 720px column",
+      "drawer": "min(320px, 86vw)",
+      "scrollPadding": "masthead + 24px; masthead + 72px under 1240px"
+    },
+    "plateBehavior": "Each note is placed level with the middle of its annotated line, pushed down to 18px below the previous note when needed. Each leader starts at a 2.5px dot 10px after the line end and runs to the number chip, straight when level, else horizontal then a 28px diagonal into the chip. Recomputed by ResizeObserver and after document.fonts.ready."
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Copy page (split with its menu chevron) and Share: hairline, sheet ground, never teal.",
+      "html": "<div class=\"ds-row\"><span class=\"ds-split\"><button class=\"ds-btn\" type=\"button\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></svg>Copy page</button><button class=\"ds-btn\" type=\"button\" aria-label=\"More\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></button></span><button class=\"ds-btn\" type=\"button\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><path d=\"m8.6 13.5 6.8 4\"/><path d=\"m15.4 6.5-6.8 4\"/></svg>Share</button></div>",
+      "css": ".ds-row{display:flex;gap:8px;color-scheme:light dark}.ds-split{display:inline-flex}.ds-btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 13px;border:1px solid var(--line,light-dark(oklch(0.880 0.010 195),oklch(0.305 0.010 195)));border-radius:10px;background:var(--surface,light-dark(oklch(0.995 0.002 195),oklch(0.205 0.007 195)));color:var(--fg-dim,light-dark(oklch(0.400 0.020 195),oklch(0.790 0.011 195)));font-family:\"Source Serif 4\",Georgia,serif;font-size:14.5px;line-height:1;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}.ds-btn:hover{background:var(--hover,light-dark(oklch(0.930 0.012 195),oklch(0.275 0.010 195)));color:var(--fg,light-dark(oklch(0.250 0.020 195),oklch(0.955 0.006 195)));border-color:var(--line-strong,light-dark(oklch(0.780 0.014 195),oklch(0.400 0.012 195)))}.ds-btn:focus-visible{outline:2px solid var(--accent,light-dark(oklch(0.500 0.100 195),oklch(0.780 0.125 195)));outline-offset:2px}.ds-split .ds-btn:first-child{border-radius:10px 0 0 10px}.ds-split .ds-btn:last-child{border-radius:0 10px 10px 0;border-left:0;padding:0 10px}.ds-i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}"
+    },
+    {
+      "name": "Feedback Choices",
+      "kind": "button",
+      "refersTo": "feedback-choice",
+      "description": "Yes, Partly, No with face icons; the pressed one turns teal on the selected wash.",
+      "html": "<div class=\"ds-fb\"><span class=\"ds-fb-q\">Was this page helpful?</span><div class=\"ds-choices\"><button class=\"ds-choice\" type=\"button\" aria-pressed=\"true\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 14s1.5 2 4 2 4-2 4-2\"/><path d=\"M9 9h.01\"/><path d=\"M15 9h.01\"/></svg>Yes</button><button class=\"ds-choice\" type=\"button\" aria-pressed=\"false\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 15h8\"/><path d=\"M9 9h.01\"/><path d=\"M15 9h.01\"/></svg>Partly</button><button class=\"ds-choice\" type=\"button\" aria-pressed=\"false\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M16 16s-1.5-2-4-2-4 2-4 2\"/><path d=\"M9 9h.01\"/><path d=\"M15 9h.01\"/></svg>No</button></div></div>",
+      "css": ".ds-fb{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;color-scheme:light dark;font-family:\"Source Serif 4\",Georgia,serif;color:var(--fg,light-dark(oklch(0.250 0.020 195),oklch(0.955 0.006 195)))}.ds-fb-q{font-size:16px;font-weight:700}.ds-choices{display:flex;gap:8px}.ds-choice{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 11px;border:1px solid var(--line,light-dark(oklch(0.880 0.010 195),oklch(0.305 0.010 195)));border-radius:10px;background:var(--surface,light-dark(oklch(0.995 0.002 195),oklch(0.205 0.007 195)));color:var(--fg-dim,light-dark(oklch(0.400 0.020 195),oklch(0.790 0.011 195)));font-family:\"Source Serif 4\",Georgia,serif;font-size:14.5px;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}.ds-choice .ds-i{width:18px;height:18px}.ds-choice:hover{background:var(--hover,light-dark(oklch(0.930 0.012 195),oklch(0.275 0.010 195)));color:var(--fg,light-dark(oklch(0.250 0.020 195),oklch(0.955 0.006 195)))}.ds-choice[aria-pressed=\"true\"]{background:var(--selected,light-dark(oklch(0.935 0.034 195),oklch(0.305 0.045 195)));border-color:var(--accent-dim,light-dark(oklch(0.640 0.090 195),oklch(0.560 0.100 195)));color:var(--accent,light-dark(oklch(0.500 0.100 195),oklch(0.780 0.125 195)))}.ds-choice:focus-visible{outline:2px solid var(--accent,light-dark(oklch(0.500 0.100 195),oklch(0.780 0.125 195)));outline-offset:2px}.ds-i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}"
+    },
+    {
+      "name": "Search Trigger",
+      "kind": "input",
+      "refersTo": "search-trigger",
+      "description": "The masthead field that opens the search dialog, also on / or Ctrl/Cmd+K.",
+      "html": "<button class=\"ds-search\" type=\"button\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><span class=\"ds-grow\">Search the manual</span><kbd class=\"ds-kbd\">/</kbd></button>",
+      "css": ".ds-search{display:flex;align-items:center;gap:10px;width:440px;max-width:100%;height:38px;padding:0 8px 0 12px;border:1px solid var(--line,light-dark(oklch(0.880 0.010 195),oklch(0.305 0.010 195)));border-radius:10px;background:var(--surface,light-dark(oklch(0.995 0.002 195),oklch(0.205 0.007 195)));color:var(--fg-mute,light-dark(oklch(0.520 0.015 195),oklch(0.635 0.013 195)));color-scheme:light dark;font-family:\"Source Serif 4\",Georgia,serif;font-size:15px;text-align:left;cursor:pointer;transition:border-color .15s,background-color .15s}.ds-search:hover{border-color:var(--line-strong,light-dark(oklch(0.780 0.014 195),oklch(0.400 0.012 195)))}.ds-search:focus-visible{outline:2px solid var(--accent,light-dark(oklch(0.500 0.100 195),oklch(0.780 0.125 195)));outline-offset:2px}.ds-grow{flex:1}.ds-kbd{font-family:\"JetBrains Mono\",ui-monospace,\"SF Mono\",Menlo,monospace;font-size:11px;line-height:1;padding:3px 6px;border:1px solid var(--line,light-dark(oklch(0.880 0.010 195),oklch(0.305 0.010 195)));border-radius:5px;color:var(--fg-dim,light-dark(oklch(0.400 0.020 195),oklch(0.790 0.011 195)));background:var(--bg,light-dark(oklch(0.975 0.006 195),oklch(0.165 0.006 195)))}.ds-i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}"
+    },
+    {
+      "name": "Chapter Sidebar",
+      "kind": "nav",
+      "refersTo": "chapter-link",
+      "description": "Chapters grouped under sentence-case part titles; each part's chapters hang on a 1px line-strong hairline under its title, as in On this page; the current chapter is fg at 700 with its stretch of the hairline turned into a 2px teal segment, and hover only turns the text to fg. The sidebar opens scrolled to the current chapter; its edges fade where more chapters are hidden, ending in solid ground, and a fade stretches to the row before a part gap so the cue never lies over nothing.",
+      "html": "<nav class=\"ds-side\"><h2 class=\"ds-part\">Writing workflows</h2><ul><li><a href=\"#\">Tasks</a></li><li><a href=\"#\" aria-current=\"page\">Dependencies</a></li><li><a href=\"#\">Inputs and templating</a></li></ul></nav>",
+      "css": ".ds-side{display:flex;flex-direction:column;width:236px;padding:20px 14px;background:var(--bg,light-dark(oklch(0.975 0.006 195),oklch(0.165 0.006 195)));color-scheme:light dark;font-family:\"Source Serif 4\",Georgia,serif}.ds-part{margin:0 0 6px 10px;font-size:15px;font-weight:700;line-height:1.5;color:var(--fg,light-dark(oklch(0.250 0.020 195),oklch(0.955 0.006 195)))}.ds-side ul{list-style:none;margin:0 0 0 10px;padding:0}.ds-side a{display:block;padding:6px 10px 6px 13px;border-left:1px solid var(--line-strong,light-dark(oklch(0.780 0.014 195),oklch(0.400 0.012 195)));font-size:14.5px;line-height:1.4;color:var(--fg-dim,light-dark(oklch(0.400 0.020 195),oklch(0.790 0.011 195)));text-decoration:none;transition:color .2s,border-color .2s}.ds-side a:hover{color:var(--fg,light-dark(oklch(0.250 0.020 195),oklch(0.955 0.006 195)))}.ds-side a[aria-current=\"page\"]{border-left:2px solid var(--accent,light-dark(oklch(0.500 0.100 195),oklch(0.780 0.125 195)));padding-left:12px;color:var(--fg,light-dark(oklch(0.250 0.020 195),oklch(0.955 0.006 195)));font-weight:700}.ds-side a:focus-visible{outline:2px solid var(--accent,light-dark(oklch(0.500 0.100 195),oklch(0.780 0.125 195)));outline-offset:2px}"
+    },
+    {
+      "name": "On This Page Rail",
+      "kind": "nav",
+      "refersTo": null,
+      "description": "Signature: the chapter's sections as a compact list on one hairline; the section being read is ink at 700 with its stretch of the hairline turned into a teal segment.",
+      "html": "<div class=\"ds-toc\"><h2>On this page</h2><ol class=\"ds-rail\"><li data-state=\"done\"><a href=\"#\">Overview</a></li><li data-state=\"current\"><a href=\"#\" aria-current=\"location\">Three ways to say it</a></li><li data-state=\"pending\"><a href=\"#\">Running things side by side</a></li><li data-state=\"pending\"><a href=\"#\">Waiting for several tasks</a></li></ol></div>",
+      "css": ".ds-toc{width:216px;padding:8px;background:var(--bg,light-dark(oklch(0.975 0.006 195),oklch(0.165 0.006 195)));color-scheme:light dark;font-family:\"Source Serif 4\",Georgia,serif}.ds-toc h2{margin:0;font-size:13.5px;font-weight:700;line-height:1.5;color:var(--fg,light-dark(oklch(0.250 0.020 195),oklch(0.955 0.006 195)))}.ds-rail{list-style:none;margin:10px 0 0;padding:0}.ds-rail a{display:block;padding:3px 0 3px 13px;border-left:1px solid var(--line-strong,light-dark(oklch(0.780 0.014 195),oklch(0.400 0.012 195)));font-size:13.5px;line-height:1.45;color:var(--fg-dim,light-dark(oklch(0.400 0.020 195),oklch(0.790 0.011 195)));text-decoration:none;transition:color .2s,border-color .2s}.ds-rail a:hover{color:var(--fg,light-dark(oklch(0.250 0.020 195),oklch(0.955 0.006 195)))}.ds-rail [data-state=\"done\"] a{color:var(--fg-mute,light-dark(oklch(0.520 0.015 195),oklch(0.635 0.013 195)))}.ds-rail [data-state=\"current\"] a{border-left:2px solid var(--accent,light-dark(oklch(0.500 0.100 195),oklch(0.780 0.125 195)));padding-left:12px;color:var(--fg,light-dark(oklch(0.250 0.020 195),oklch(0.955 0.006 195)));font-weight:700}.ds-rail a:focus-visible{outline:2px solid var(--accent,light-dark(oklch(0.500 0.100 195),oklch(0.780 0.125 195)));outline-offset:2px;border-radius:4px}"
+    },
+    {
+      "name": "Annotated Plate",
+      "kind": "card",
+      "refersTo": "example-plate",
+      "description": "Signature: YAML on the left, numbered notes on the right, joined by teal leaders. In the page the notes and leaders are placed by measurement; this snippet fixes them for one excerpt.",
+      "html": "<figure class=\"ds-plate\"><figcaption class=\"ds-bar\"><span>morning-issues.yaml</span><button class=\"ds-ib\" type=\"button\" aria-label=\"Copy\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></svg></button></figcaption><div class=\"ds-body\"><pre>  - <span class=\"ds-k\">id:</span> report\n    <span class=\"ds-k\">type:</span> io.workflowplatform.builtin.Log\n    <span class=\"ds-k\">dependsOn:</span> [fetch, status]\n    <span class=\"ds-k\">config:</span>\n      <span class=\"ds-k\">message:</span> \"Morning report is ready\"</pre><svg class=\"ds-lead\" viewBox=\"0 0 120 110\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><circle cx=\"4\" cy=\"62.5\" r=\"2.5\"/><path d=\"M4 62.5H118\"/></svg><div class=\"ds-notes\"><div class=\"ds-note\"><span class=\"ds-n\">3</span><b><code>dependsOn: [fetch, status]</code></b><p>Waits until both have finished.</p></div></div></div></figure>",
+      "css": ".ds-plate{margin:0;max-width:820px;border:1px solid var(--line,light-dark(oklch(0.880 0.010 195),oklch(0.305 0.010 195)));border-radius:12px;background:var(--surface,light-dark(oklch(0.995 0.002 195),oklch(0.205 0.007 195)));overflow:hidden;color-scheme:light dark;font-family:\"Source Serif 4\",Georgia,serif}.ds-bar{display:flex;align-items:center;justify-content:space-between;height:42px;padding:0 6px 0 18px;border-bottom:1px solid var(--line,light-dark(oklch(0.880 0.010 195),oklch(0.305 0.010 195)));font-family:\"JetBrains Mono\",ui-monospace,\"SF Mono\",Menlo,monospace;font-size:12.5px;color:var(--fg-dim,light-dark(oklch(0.400 0.020 195),oklch(0.790 0.011 195)))}.ds-ib{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:var(--fg-dim,light-dark(oklch(0.400 0.020 195),oklch(0.790 0.011 195)));cursor:pointer;transition:background-color .15s,color .15s}.ds-ib:hover{background:var(--hover,light-dark(oklch(0.930 0.012 195),oklch(0.275 0.010 195)));color:var(--fg,light-dark(oklch(0.250 0.020 195),oklch(0.955 0.006 195)))}.ds-ib:focus-visible{outline:2px solid var(--accent,light-dark(oklch(0.500 0.100 195),oklch(0.780 0.125 195)));outline-offset:2px}.ds-body{display:grid;grid-template-columns:max-content 40px minmax(220px,1fr)}.ds-body pre{margin:0;padding:18px 0 22px 20px;font-family:\"JetBrains Mono\",ui-monospace,\"SF Mono\",Menlo,monospace;font-size:13px;line-height:22px;color:var(--fg,light-dark(oklch(0.250 0.020 195),oklch(0.955 0.006 195)))}.ds-k{color:var(--fg-mute,light-dark(oklch(0.520 0.015 195),oklch(0.635 0.013 195)))}.ds-lead{width:40px;height:110px;fill:var(--accent,light-dark(oklch(0.500 0.100 195),oklch(0.780 0.125 195)));stroke:var(--accent,light-dark(oklch(0.500 0.100 195),oklch(0.780 0.125 195)));stroke-width:1;overflow:visible}.ds-lead path{fill:none}.ds-notes{padding:69px 16px 16px;border-left:1px dashed var(--line-strong,light-dark(oklch(0.780 0.014 195),oklch(0.400 0.012 195)))}.ds-note{display:grid;grid-template-columns:24px 1fr;gap:0 12px}.ds-n{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--accent,light-dark(oklch(0.500 0.100 195),oklch(0.780 0.125 195)));color:var(--on-accent,light-dark(oklch(0.990 0.003 195),oklch(0.165 0.006 195)));font-size:13px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.ds-note b{display:block;padding-top:1px;font-size:15px;font-weight:700;line-height:22px;color:var(--fg,light-dark(oklch(0.250 0.020 195),oklch(0.955 0.006 195)))}.ds-note code{font-family:\"JetBrains Mono\",ui-monospace,\"SF Mono\",Menlo,monospace;font-size:12.5px;font-weight:500;padding:2px 5px;border-radius:5px;background:var(--raised,light-dark(oklch(0.945 0.010 195),oklch(0.245 0.008 195)));white-space:nowrap}.ds-note p{grid-column:2;margin:0;font-size:15px;line-height:1.5;color:var(--fg-dim,light-dark(oklch(0.400 0.020 195),oklch(0.790 0.011 195)))}.ds-i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}"
+    },
+    {
+      "name": "Page Menu",
+      "kind": "custom",
+      "refersTo": "menu",
+      "description": "The Copy page menu: floating sheet, strong hairline, 12px corners, icon rows with a description.",
+      "html": "<div class=\"ds-menu\" role=\"menu\"><a role=\"menuitem\" href=\"#\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/></svg><strong>View as Markdown</strong><span></span><small>The plain source of this page</small></a><hr><a role=\"menuitem\" href=\"#\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/></svg><strong>Open in Claude</strong><span></span><small>Ask questions with this page loaded</small></a></div>",
+      "css": ".ds-menu{width:324px;padding:6px;border:1px solid var(--line-strong,light-dark(oklch(0.780 0.014 195),oklch(0.400 0.012 195)));border-radius:12px;background:var(--surface,light-dark(oklch(0.995 0.002 195),oklch(0.205 0.007 195)));color-scheme:light dark;font-family:\"Source Serif 4\",Georgia,serif}.ds-menu a{display:grid;grid-template-columns:16px 1fr 14px;gap:2px 12px;padding:9px 10px;border-radius:8px;text-decoration:none;color:var(--fg,light-dark(oklch(0.250 0.020 195),oklch(0.955 0.006 195)))}.ds-menu a:hover{background:var(--hover,light-dark(oklch(0.930 0.012 195),oklch(0.275 0.010 195)))}.ds-menu a:focus-visible{background:var(--hover,light-dark(oklch(0.930 0.012 195),oklch(0.275 0.010 195)));outline:2px solid var(--accent,light-dark(oklch(0.500 0.100 195),oklch(0.780 0.125 195)));outline-offset:-2px}.ds-menu .ds-i{margin-top:3px;color:var(--fg-dim,light-dark(oklch(0.400 0.020 195),oklch(0.790 0.011 195)))}.ds-menu strong{font-size:15px;font-weight:700;line-height:1.4}.ds-menu small{grid-column:2;font-size:13.5px;line-height:1.4;color:var(--fg-mute,light-dark(oklch(0.520 0.015 195),oklch(0.635 0.013 195)));text-wrap:pretty}.ds-menu hr{margin:6px 4px;border:0;border-top:1px solid var(--line,light-dark(oklch(0.880 0.010 195),oklch(0.305 0.010 195)))}.ds-i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}"
+    },
+    {
+      "name": "Pager",
+      "kind": "nav",
+      "refersTo": null,
+      "description": "Previous and Next as two plain links under a hairline, never cards; the Next mark is teal.",
+      "html": "<nav class=\"ds-pager\"><a href=\"#\"><span class=\"ds-dir\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/></svg>Previous</span><span class=\"ds-ttl\">Tasks</span></a><a class=\"ds-next\" href=\"#\"><span class=\"ds-dir\">Next<svg class=\"ds-i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></span><span class=\"ds-ttl\">Inputs and templating</span></a></nav>",
+      "css": ".ds-pager{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px;padding-top:24px;border-top:1px solid var(--line,light-dark(oklch(0.880 0.010 195),oklch(0.305 0.010 195)));color-scheme:light dark;font-family:\"Source Serif 4\",Georgia,serif}.ds-pager a{display:flex;flex-direction:column;gap:4px;padding:4px 0;text-decoration:none;color:var(--fg,light-dark(oklch(0.250 0.020 195),oklch(0.955 0.006 195)))}.ds-pager a:focus-visible{outline:2px solid var(--accent,light-dark(oklch(0.500 0.100 195),oklch(0.780 0.125 195)));outline-offset:2px;border-radius:4px}.ds-dir{display:flex;align-items:center;gap:6px;font-size:14.5px;color:var(--fg-mute,light-dark(oklch(0.520 0.015 195),oklch(0.635 0.013 195)))}.ds-ttl{font-size:19px;font-weight:700;line-height:1.3;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:.22em;transition:text-decoration-color .15s}.ds-pager a:hover .ds-ttl{text-decoration-color:var(--fg-mute,light-dark(oklch(0.520 0.015 195),oklch(0.635 0.013 195)))}.ds-next{align-items:flex-end;text-align:right}.ds-next .ds-dir{color:var(--accent,light-dark(oklch(0.500 0.100 195),oklch(0.780 0.125 195)))}.ds-i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}"
+    },
+    {
+      "name": "Toast",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "One-line confirmation after a copy or share; sheet, strong hairline, no shadow.",
+      "html": "<div class=\"ds-toast\" role=\"status\">Page copied as Markdown</div>",
+      "css": ".ds-toast{display:inline-block;padding:10px 16px;border:1px solid var(--line-strong,light-dark(oklch(0.780 0.014 195),oklch(0.400 0.012 195)));border-radius:10px;background:var(--surface,light-dark(oklch(0.995 0.002 195),oklch(0.205 0.007 195)));color:var(--fg,light-dark(oklch(0.250 0.020 195),oklch(0.955 0.006 195)));color-scheme:light dark;font-family:\"Source Serif 4\",Georgia,serif;font-size:15px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Annotated Chapter",
+    "overview": "The manual is a person explaining one thing at a time, with the code open beside them. Every word of chrome and prose, the sidebar and buttons included, is set in one serif, in sentence case, at reading size; machine text (code, file names, keys) is the only thing that turns mono. The signature is the annotated plate: the YAML on the left, numbered notes on the right, and a thin teal leader running from each line that matters to the note that explains it, so the reader sees the rule and the code together.\n\nThe palette is close to the web app's (cool neutrals tinted toward hue 195, one teal accent) but the look is the manual's own: it is not the app's instrument face, and it is not a stock docs theme. Both themes come from one token set, each token a `light-dark()` pair: a near-white ground with ink text and a deeper teal, and a near-black ground with light text and a brighter teal. Surfaces are flat, separated by hairlines and small tonal steps, with soft 8 to 12px corners and no shadows.\n\nThe page is a three-column reading layout (chapter sidebar, 720px article, \"On this page\" rail) whose rail is a compact list on one hairline: sections already read and still to come in quieter ink, the section being read in ink with its stretch of the hairline turned into a teal segment.",
+    "keyCharacteristics": [
+      "Light and dark from one token set, chosen by the stored preference or the system, with a masthead toggle.",
+      "Source Serif 4 for every word of chrome and prose, in sentence case; JetBrains Mono for code, file names and keys only. There is no sans on the page.",
+      "Hue-195 tinted neutrals and one teal accent, spent on a short list of places.",
+      "The annotated YAML plate: code left, numbered notes right, joined by measured teal leaders.",
+      "The \"On this page\" rail as a compact list on a hairline, the section being read marked by a teal segment.",
+      "Flat: hairlines and tonal steps, 8 to 12px corners, no drop shadows.",
+      "One inline SVG icon family at a 1.75 stroke, including face icons on the feedback choices."
+    ],
+    "rules": [
+      {
+        "name": "The Short List Rule",
+        "body": "Teal appears only on: the current chapter's segment in the sidebar, the current section's segment in \"On this page\", the plate's leaders and number chips, focus, the pressed feedback choice, the Next mark, and the brand mark's end node. A new use is added to this list before it ships.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Hue Rule",
+        "body": "Every neutral is tinted toward hue 195 and the accent is hue 195; there is no #000, no #fff, no untinted grey and no second hue, syntax highlighting included.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paired Token Rule",
+        "body": "A color is declared once, as a `light-dark()` pair on `:root`, and used through its variable. A component never branches on the theme; only the theme toggle's sun/moon swap reads `data-theme`.",
+        "section": "colors"
+      },
+      {
+        "name": "The Quiet Code Rule",
+        "body": "YAML is highlighted with the neutral steps only: keys in `fg-mute`, values in `fg`. The plate's color comes from its teal leaders, not from the code.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Every label, group title, button and heading is in sentence case in the reading font. There is no uppercase, no letter-spaced label and no mono label anywhere in the chrome.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono Is For Machines Rule",
+        "body": "Mono is used for code, property names, file names, commands and keys, and for nothing else: not navigation, not labels, not buttons.",
+        "section": "typography"
+      },
+      {
+        "name": "The Reading Measure Rule",
+        "body": "Paragraphs stop at 36em inside a 720px column; the lede shares the cap.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Rule",
+        "body": "No drop shadow, blur or glow on any surface, in either theme. A floating panel is `surface` with a `line-strong` border and 12px corners, nothing more.",
+        "section": "elevation"
+      },
+      {
+        "name": "The No Card Rule",
+        "body": "Groups of links (the pager, the rail, the sidebar, the plate's notes) are never boxed into cards. The bordered containers are the plate, menus and dialogs, each with a job.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do ship every page in both themes from the paired tokens, with the masthead toggle and the stored-or-system default.",
+      "Do keep the palette close to the web app's (hue-195 tinted neutrals, one teal) while keeping the manual's own look: reading type, soft corners, sentence case.",
+      "Do set an annotated example side by side: YAML on the left, numbered notes on the right, joined by teal leaders, stacking with inline number chips when the plate is narrower than 780px.",
+      "Do give the feedback choices their face icons (smile, meh, frown) beside Yes, Partly and No.",
+      "Do set every word of chrome and prose in Source Serif 4, in sentence case, and keep prose at 17px / 1.7 within 36em.",
+      "Do put code, property names, file names, commands and keys in JetBrains Mono, and highlight YAML with the neutral steps only.",
+      "Do keep teal on its short list: the current chapter's segment in the sidebar, the current section's segment in \"On this page\", plate leaders and chips, focus, pressed feedback choice, Next, the mark's end node.",
+      "Do separate with hairlines and one tonal step; float a panel as `surface` with a `line-strong` border.",
+      "Do draw the \"On this page\" rail as a compact list on a hairline (done, current, pending), the current entry marked by a 2px teal segment, as a column above 1240px and a sticky strip below it.",
+      "Do draw new icons inline in the one SVG family (24px grid, 1.75 stroke, round caps and joins).",
+      "Do cut transitions to zero under `prefers-reduced-motion`."
+    ],
+    "donts": [
+      "Don't copy the app's instrument look: no 11px uppercase mono labels, no letter-spaced region names, no dark-only page.",
+      "Don't build the stock docs theme: white page, blue links, anonymous sidebar, card-boxed Previous / Next.",
+      "Don't set the annotated example as one block with the notes below it on a wide screen; stacking is for plates under 780px.",
+      "Don't add a drop shadow, blur or glow to any surface.",
+      "Don't introduce a second hue, including in syntax highlighting.",
+      "Don't set prose, navigation, labels or buttons in mono, code in the serif, or any chrome in a sans.",
+      "Don't use #000, #fff or an untinted grey.",
+      "Don't branch a component on the theme; change the token pair instead.",
+      "Don't put a glyph, emoji or icon font where an SVG icon belongs."
+    ]
+  }
+}

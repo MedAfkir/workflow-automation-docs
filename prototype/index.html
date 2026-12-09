@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dependencies · workflow manual</title>
+<meta name="description" content="How a task waits for others before it starts, and how to run tasks side by side.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f8f8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0f0f">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script>
+(() => {
+  let saved = null;
+  try { saved = localStorage.getItem('theme'); } catch {}
+  const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : system;
+})();
+</script>
+<link rel="preload" href="fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:400 700;font-display:swap;src:url("fonts/source-serif-4-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:400 700;font-display:swap;src:url("fonts/source-serif-4-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Source Serif 4";font-style:italic;font-weight:400 700;font-display:swap;src:url("fonts/source-serif-4-italic-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Source Serif 4";font-style:italic;font-weight:400 700;font-display:swap;src:url("fonts/source-serif-4-italic-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:100 800;font-display:swap;src:url("fonts/jetbrains-mono-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:100 800;font-display:swap;src:url("fonts/jetbrains-mono-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(oklch(0.975 0.006 195),oklch(0.165 0.006 195));
+  --surface:light-dark(oklch(0.995 0.002 195),oklch(0.205 0.007 195));
+  --raised:light-dark(oklch(0.945 0.010 195),oklch(0.245 0.008 195));
+  --hover:light-dark(oklch(0.930 0.012 195),oklch(0.275 0.010 195));
+  --selected:light-dark(oklch(0.935 0.034 195),oklch(0.305 0.045 195));
+  --line:light-dark(oklch(0.880 0.010 195),oklch(0.305 0.010 195));
+  --line-strong:light-dark(oklch(0.780 0.014 195),oklch(0.400 0.012 195));
+  --fg:light-dark(oklch(0.250 0.020 195),oklch(0.955 0.006 195));
+  --fg-dim:light-dark(oklch(0.400 0.020 195),oklch(0.790 0.011 195));
+  --fg-mute:light-dark(oklch(0.520 0.015 195),oklch(0.635 0.013 195));
+  --accent:light-dark(oklch(0.500 0.100 195),oklch(0.780 0.125 195));
+  --accent-dim:light-dark(oklch(0.640 0.090 195),oklch(0.560 0.100 195));
+  --on-accent:light-dark(oklch(0.990 0.003 195),oklch(0.165 0.006 195));
+  --read:"Source Serif 4",Georgia,serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --masthead:56px;
+}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--masthead) + 24px);scrollbar-color:var(--line-strong) var(--bg);scrollbar-width:thin;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--read);font-size:17px;line-height:1.7;caret-color:var(--accent);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--selected);color:var(--fg)}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.skip{position:absolute;left:12px;top:-60px;z-index:50;padding:8px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--line-strong)}
+.skip:focus{top:10px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* masthead */
+.masthead{position:sticky;top:0;z-index:20;height:var(--masthead);display:grid;grid-template-columns:264px minmax(0,1fr) auto;align-items:center;background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;padding:0 24px;text-decoration:none;font-size:17px;line-height:1;white-space:nowrap}
+.brand svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--fg);stroke-width:1.75;stroke-linecap:round}
+.brand .end{fill:var(--accent);stroke:var(--accent)}
+.brand b{font-weight:700;letter-spacing:-.01em;color:var(--fg)}
+.brand span{color:var(--fg-dim)}
+.search-open{display:flex;align-items:center;gap:10px;width:min(440px,100%);height:38px;margin-left:56px;padding:0 8px 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg-mute);font-size:15px;text-align:left;transition:border-color .15s,background-color .15s}
+.search-open:hover{border-color:var(--line-strong)}
+.search-open .grow{flex:1}
+kbd{font-family:var(--mono);font-size:11px;line-height:1;padding:3px 6px;border:1px solid var(--line);border-radius:5px;color:var(--fg-dim);background:var(--bg)}
+.tools{display:flex;align-items:center;gap:4px;margin-right:16px}
+.repo{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--fg-dim);font-size:14px;text-decoration:none;transition:background-color .15s,color .15s}
+.repo:hover{background:var(--hover);color:var(--fg)}
+.icon-btn{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:8px;color:var(--fg-dim);transition:background-color .15s,color .15s}
+/* on touch screens a tapped button would keep its hover ground and look pressed */
+@media (hover:hover){.icon-btn:hover{background:var(--hover);color:var(--fg)}}
+.theme-toggle .sun{display:none}
+:root[data-theme="dark"] .theme-toggle .sun{display:block}
+:root[data-theme="dark"] .theme-toggle .moon{display:none}
+.masthead .nav-toggle{display:none}
+
+/* layout */
+.layout{display:grid;grid-template-columns:264px minmax(0,1fr) 248px;align-items:start}
+.sidebar{position:sticky;top:var(--masthead);height:calc(100vh - var(--masthead));overflow-y:auto;scroll-padding:var(--fade-top) 0 var(--fade-bottom);padding:28px 14px 16px;border-right:1px solid var(--line);scrollbar-width:thin;transition:--fade-top .15s,--fade-bottom .15s}
+/* where more chapters are hidden above or below, the edge fades into the ground */
+@property --fade-top{syntax:"<length>";inherits:true;initial-value:40px}
+@property --fade-bottom{syntax:"<length>";inherits:true;initial-value:48px}
+.sidebar::before,.sidebar::after{content:"";position:sticky;z-index:1;display:block;pointer-events:none;opacity:0;transition:opacity .2s}
+/* sticky offsets count from inside the padding, so they cancel it (28px top, 16px bottom) to reach the visible edge */
+/* the fades end in solid ground, so a row at the edge reads as cut off, not as greyed out like a read section */
+/* a fade stretches past its usual 40px / 48px when its edge falls in the gap between two parts, so the row beyond the gap fades out (set by the script) */
+.sidebar::before{top:-28px;height:var(--fade-top);margin:-28px 0 calc(28px - var(--fade-top));background:linear-gradient(var(--bg) 30%,transparent)}
+.sidebar::after{bottom:-16px;height:var(--fade-bottom);margin:calc(16px - var(--fade-bottom)) 0 -16px;background:linear-gradient(transparent,var(--bg) 70%)}
+.sidebar.more-above::before,.sidebar.more-below::after{opacity:1}
+.part{margin:0 0 26px}
+.part:last-child{margin:0}
+.part h2{margin:0 0 6px 10px;font-size:15px;line-height:1.5;font-weight:700;color:var(--fg)}
+/* each part's chapters hang on a hairline under its title, and the current chapter holds the teal segment, as in "On this page" */
+.part ul{list-style:none;margin:0 0 0 10px;padding:0}
+.part a{display:block;padding:6px 10px 6px 13px;border-left:1px solid var(--line-strong);font-size:14.5px;line-height:1.4;color:var(--fg-dim);text-decoration:none;transition:color .2s,border-color .2s}
+.part a:hover{color:var(--fg)}
+.part a[aria-current="page"]{border-left:2px solid var(--accent);padding-left:12px;color:var(--fg);font-weight:700}
+/* the focus ring sits on the hairline instead of running beside it */
+.part a:focus-visible,.rail a:focus-visible{outline-offset:-2px}
+
+/* article */
+.content{min-width:0;padding:56px 64px 96px;container:content/inline-size}
+.article{max-width:720px;margin:0 auto}
+.title-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;margin:0 0 28px}
+h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
+.actions{position:relative;display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg-dim);font-size:14.5px;line-height:1;transition:background-color .15s,color .15s,border-color .15s}
+.btn:hover{background:var(--hover);color:var(--fg);border-color:var(--line-strong)}
+.split{display:inline-flex}
+.split .btn:first-child{border-radius:10px 0 0 10px}
+.split .btn:last-child{border-radius:0 10px 10px 0;border-left:0;padding:0 10px}
+.btn[aria-expanded="true"]{background:var(--hover);color:var(--fg)}
+.menu{position:absolute;top:calc(100% + 6px);right:0;z-index:15;width:324px;padding:6px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface)}
+.menu[hidden],.mcp[hidden]{display:none}
+.menu a,.menu button{display:grid;grid-template-columns:16px 1fr 14px;gap:2px 12px;width:100%;padding:9px 10px;border-radius:8px;text-align:left;text-decoration:none;color:var(--fg)}
+.menu a:hover,.menu button:hover{background:var(--hover)}
+.menu a:focus-visible,.menu button:focus-visible{background:var(--hover);outline:2px solid var(--accent);outline-offset:-2px}
+.menu .i{margin-top:3px;color:var(--fg-dim)}
+.menu strong{font-size:15px;font-weight:700;line-height:1.4}
+.menu small{grid-column:2;font-size:13.5px;line-height:1.4;color:var(--fg-mute);text-wrap:pretty}
+.menu .ext{width:14px;height:14px;margin-top:4px;color:var(--fg-mute)}
+.menu hr{margin:6px 4px;border:0;border-top:1px solid var(--line)}
+.mcp{position:absolute;top:calc(100% + 6px);right:0;z-index:15;width:400px;padding:18px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface)}
+.mcp h2{margin:0 0 4px;font-size:16px;line-height:1.4}
+.mcp p{margin:0 0 12px;font-size:14.5px;line-height:1.5;color:var(--fg-dim)}
+.mcp p.after{margin:12px 0 0}
+.cmd{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-family:var(--mono);font-size:12.5px;line-height:1.5}
+.cmd code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.mcp .close{position:absolute;top:10px;right:10px;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;color:var(--fg-mute)}
+.mcp .close:hover{background:var(--hover);color:var(--fg)}
+
+.prose p{max-width:36em;margin:0 0 20px;color:var(--fg-dim)}
+.prose .lede{font-size:20px;line-height:1.55;color:var(--fg)}
+.prose h2{margin:56px 0 12px;font-size:26px;line-height:1.25;font-weight:700;letter-spacing:-.015em;color:var(--fg)}
+.prose code{font-family:var(--mono);font-size:.84em;padding:2px 5px;border-radius:5px;background:var(--raised);color:var(--fg)}
+.prose .note{font-style:italic;color:var(--fg-dim)}
+.table{width:100%;margin:20px 0 22px;border-collapse:collapse}
+.table th{padding:0 16px 10px 0;border-bottom:1px solid var(--line-strong);text-align:left;font-size:14.5px;font-weight:700;color:var(--fg)}
+.table td{padding:13px 16px 13px 0;border-bottom:1px solid var(--line);vertical-align:top;font-size:16px;line-height:1.5;color:var(--fg-dim)}
+.table td:first-child{width:42%;font-family:var(--mono);font-size:14px;color:var(--fg)}
+.table td.none{font-family:var(--read);font-size:16px;font-style:italic;color:var(--fg-mute)}
+
+/* the annotated example: YAML on the left, a leader from each line that matters to its note on the right */
+.example{--w:min(820px,100cqi + 96px);container:example/inline-size;width:var(--w);margin:32px 0 8px calc((min(720px,100cqi) - var(--w)) / 2);border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.example-bar{display:flex;align-items:center;justify-content:space-between;height:42px;padding:0 6px 0 18px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12.5px;color:var(--fg-dim)}
+.plate{--side:1;position:relative;display:grid;grid-template-columns:max-content minmax(0,1fr)}
+.plate pre{margin:0;padding:18px 20px 22px 20px;font-family:var(--mono);font-size:13px;line-height:22px;color:var(--fg);tab-size:2}
+.k{color:var(--fg-mute)}
+.hl::after{display:none}
+.notes{position:relative;list-style:none;margin:0;padding:0;border-left:1px dashed var(--line-strong)}
+.notes li{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:24px 1fr;gap:0 12px;padding:0 16px}
+.n{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.notes b{display:block;padding-top:1px;font-size:15px;font-weight:700;line-height:22px;color:var(--fg)}
+.notes b code{font-family:var(--mono);font-size:12.5px;font-weight:500;white-space:nowrap}
+.notes p{grid-column:2;margin:0;font-size:15px;line-height:1.5;color:var(--fg-dim)}
+.lead{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:var(--accent);stroke:var(--accent);stroke-width:1}
+.lead path{fill:none}
+@container example (width < 780px){
+  .plate{--side:0;display:block}
+  .plate pre{overflow-x:auto;padding-right:20px;scrollbar-width:thin}
+  .hl::after{content:attr(data-n);display:inline-grid;place-items:center;width:18px;height:18px;margin-left:10px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-family:var(--read);font-size:11px;font-weight:700;line-height:1;vertical-align:1px}
+  .notes{display:grid;gap:14px;padding:18px 20px 20px;border-left:0;border-top:1px dashed var(--line-strong)}
+  .notes li{position:static;padding:0}
+  .lead{display:none}
+}
+
+/* article end */
+.feedback{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:72px 0 0;padding:22px 0 0;border-top:1px solid var(--line)}
+.feedback h2{margin:0;font-size:16px;font-weight:700;line-height:1.4}
+.choices{display:flex;gap:8px}
+.choice{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg-dim);font-size:14.5px;transition:background-color .15s,color .15s,border-color .15s}
+.choice .i{width:18px;height:18px}
+.choice:hover{background:var(--hover);color:var(--fg)}
+.choice[aria-pressed="true"]{background:var(--selected);border-color:var(--accent-dim);color:var(--accent)}
+.thanks{flex-basis:100%;margin:0;font-size:15px;line-height:1.5;color:var(--fg-dim)}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;margin:28px 0 40px;font-size:14.5px;color:var(--fg-mute)}
+.meta a{display:inline-flex;align-items:center;gap:8px;color:var(--fg-dim);text-decoration:none}
+.meta a:hover{color:var(--fg);text-decoration:underline}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px;padding-top:24px;border-top:1px solid var(--line)}
+.pager a{display:flex;flex-direction:column;gap:4px;padding:4px 0;text-decoration:none}
+.pager .dir{display:flex;align-items:center;gap:6px;font-size:14.5px;color:var(--fg-mute)}
+.pager .ttl{font-size:19px;font-weight:700;line-height:1.3;text-decoration:underline;text-decoration-color:transparent;transition:text-decoration-color .15s}
+.pager a:hover .ttl{text-decoration-color:var(--fg-mute)}
+.pager .next{align-items:flex-end;text-align:right}
+.pager .next .dir{color:var(--accent)}
+
+/* on this page: a compact list on a hairline; the section being read holds the teal segment */
+.toc{position:sticky;top:var(--masthead);padding:56px 24px 40px 8px}
+.toc h2{margin:0;font-size:13.5px;font-weight:700;line-height:1.5}
+.rail{list-style:none;margin:10px 0 0;padding:0}
+.rail a{display:block;padding:3px 0 3px 13px;border-left:1px solid var(--line-strong);font-size:13.5px;line-height:1.45;color:var(--fg-dim);text-decoration:none;transition:color .2s,border-color .2s}
+.rail a:hover{color:var(--fg)}
+.rail [data-state="done"] a{color:var(--fg-mute)}
+.rail [data-state="current"] a{border-left:2px solid var(--accent);padding-left:12px;color:var(--fg);font-weight:700}
+.toc-inline{display:none}
+
+/* search */
+.search{width:min(600px,calc(100vw - 32px));margin:12vh auto auto;padding:0;border:1px solid var(--line-strong);border-radius:14px;background:var(--surface);color:var(--fg)}
+.search::backdrop{background:oklch(0.2 0.01 195 / .55)}
+.search-field{display:flex;align-items:center;gap:10px;padding:5px 14px;border-bottom:1px solid var(--line)}
+.search-field input{flex:1;height:44px;border:0;background:none;color:var(--fg);font:inherit;font-size:17px;outline:none}
+.search-field input::placeholder{color:var(--fg-mute)}
+.search-field input::-webkit-search-cancel-button{display:none}
+.results{list-style:none;max-height:360px;overflow-y:auto;margin:0;padding:6px}
+.results a{display:flex;justify-content:space-between;gap:16px;padding:10px 12px;border-radius:8px;text-decoration:none;font-size:15px}
+.results a:hover{background:var(--hover)}
+.results a[aria-selected="true"]{background:var(--selected);box-shadow:inset 0 0 0 1px var(--accent-dim)}
+.results a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.results .where{font-size:13.5px;color:var(--fg-mute)}
+.empty{padding:18px 12px;color:var(--fg-mute);font-size:15px}
+.search-foot{display:flex;gap:16px;padding:10px 14px;border-top:1px solid var(--line);font-size:13.5px;color:var(--fg-mute)}
+
+.toast{position:fixed;left:50%;bottom:24px;z-index:40;padding:10px 16px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);font-size:15px;opacity:0;transform:translate(-50%,8px);transition:opacity .2s var(--ease),transform .3s var(--ease);pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.scrim,.drawer-foot{display:none}
+
+@media (max-width:1240px){
+  .layout{grid-template-columns:264px minmax(0,1fr)}
+  .toc{display:none}
+  html{scroll-padding-top:calc(var(--masthead) + 72px)}
+  .toc-inline{display:block;position:sticky;top:var(--masthead);z-index:10;margin:-56px -64px 40px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .toc-inline .wrap{max-width:720px;margin:0 auto}
+  .toc-inline summary{display:block;padding:0 64px;cursor:pointer;list-style:none}
+  .toc-inline summary::-webkit-details-marker{display:none}
+  .toc-inline summary .wrap{display:flex;align-items:center;gap:12px;height:46px;font-size:15px;line-height:1.4;font-weight:700}
+  .toc-inline .label{flex:none;font-weight:400;color:var(--fg-mute)}
+  .toc-inline .mark{width:2px;height:18px;flex:none;background:var(--accent)}
+  .toc-inline [data-toc-current]{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .toc-inline summary .i{color:var(--fg-mute);transition:transform .2s var(--ease)}
+  .toc-inline[open] summary .i{transform:rotate(180deg)}
+  .toc-inline .panel{max-height:calc(100vh - var(--masthead) - 47px);overflow-y:auto;padding:0 64px 10px;border-top:1px solid var(--line)}
+  .toc-inline .rail{margin:0;padding:10px 0 6px}
+  .toc-inline .rail a{padding-top:7px;padding-bottom:7px;font-size:15px}
+}
+@media (max-width:900px){
+  .masthead{grid-template-columns:auto auto minmax(0,1fr) auto}
+  .masthead .nav-toggle{display:grid;margin-left:8px}
+  .brand{padding:0 8px}
+  .search-open{margin:0 8px 0 auto;width:34px;height:34px;padding:0;justify-content:center;border-color:transparent;background:none;color:var(--fg-dim)}
+  .search-open .grow,.search-open kbd{display:none}
+  /* the theme switch and the GitHub link move to the drawer's bottom bar, leaving the menu, the name and search */
+  .tools{display:none}
+  /* both masthead buttons take a 44px tap around their 34px look */
+  .masthead .nav-toggle,.search-open{position:relative}
+  .masthead .nav-toggle::before,.search-open::before{content:"";position:absolute;inset:-5px}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  /* closing waits for the slide-out before hiding the drawer; scrolling inside it never carries on to the page */
+  .sidebar{position:fixed;top:var(--masthead);left:0;bottom:var(--masthead);z-index:30;width:min(320px,86vw);height:auto;background:var(--bg);transform:translateX(-102%);transition:transform .3s var(--ease),visibility 0s linear .3s,--fade-top .15s,--fade-bottom .15s;visibility:hidden;overscroll-behavior:contain}
+  .sidebar.open{transform:none;visibility:visible;transition:transform .3s var(--ease),visibility 0s,--fade-top .15s,--fade-bottom .15s}
+  /* the bottom bar is as tall as the masthead and slides with the drawer */
+  .drawer-foot{position:fixed;left:0;bottom:0;z-index:30;width:min(320px,86vw);height:var(--masthead);display:flex;align-items:center;gap:4px;padding:0 14px;background:var(--bg);border-top:1px solid var(--line);border-right:1px solid var(--line);transform:translateX(-102%);visibility:hidden;transition:transform .3s var(--ease),visibility 0s linear .3s}
+  .sidebar.open~.drawer-foot{transform:none;visibility:visible;transition:transform .3s var(--ease),visibility 0s}
+  .drawer-foot a,.drawer-foot button{display:flex;align-items:center;gap:8px;height:44px;padding:0 10px;border-radius:8px;color:var(--fg-dim);font-size:14.5px;text-decoration:none;transition:background-color .15s,color .15s}
+  @media (hover:hover){.drawer-foot a:hover,.drawer-foot button:hover{background:var(--hover);color:var(--fg)}}
+  .scrim{display:block;position:fixed;inset:var(--masthead) 0 0 0;z-index:25;background:color-mix(in oklch,var(--bg) 70%,transparent);opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility 0s linear .3s}
+  .scrim.on{opacity:1;visibility:visible;transition:opacity .3s var(--ease),visibility 0s}
+  /* the page behind the open drawer stays put; the scrollbar's gutter is kept so nothing shifts sideways */
+  html:has(.sidebar.open){overflow:hidden;scrollbar-gutter:stable}
+  .content{padding:36px 20px 72px}
+  .toc-inline{margin:-36px -20px 28px}
+  .toc-inline summary,.toc-inline .panel{padding-left:20px;padding-right:20px}
+  h1{font-size:38px}
+  .actions{width:100%}
+  .menu,.mcp{left:0;right:auto;width:min(400px,calc(100vw - 40px))}
+  .pager{grid-template-columns:1fr}
+  .table td:first-child{white-space:nowrap;width:auto}
+  .example{--w:100cqi}
+  .plate pre{font-size:12.5px}
+  .prose .lede{font-size:19px}
+}
+@media (max-width:420px){
+  .choice{padding:0 11px 0 9px}
+}
+/* drawer rows big enough for a thumb, on touch screens only */
+@media (max-width:900px) and (pointer:coarse){.part a{padding-top:12px;padding-bottom:12px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/></symbol>
+  <symbol id="i-meh" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 15h8"/><path d="M9 9h.01"/><path d="M15 9h.01"/></symbol>
+  <symbol id="i-frown" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><path d="M9 9h.01"/><path d="M15 9h.01"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to the chapter</a>
+
+<header class="masthead">
+  <button class="icon-btn nav-toggle" type="button" aria-label="Chapters" aria-expanded="false" aria-controls="sidebar"><svg class="i"><use href="#i-menu"/></svg></button>
+  <a class="brand" href="#top" aria-label="workflow manual, home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.4 6.6c4.6 0 4.6 5.4 9.2 5.4"/><path d="M7.4 17.4c4.6 0 4.6-5.4 9.2-5.4"/><circle cx="5" cy="6" r="2.4"/><circle cx="5" cy="18" r="2.4"/><circle class="end" cx="19" cy="12" r="2.4"/></svg>
+    <span><b>workflow</b> manual</span>
+  </a>
+  <div>
+    <button class="search-open" type="button" aria-haspopup="dialog" aria-label="Search the manual">
+      <svg class="i"><use href="#i-search"/></svg><span class="grow">Search the manual</span><kbd>/</kbd>
+    </button>
+  </div>
+  <div class="tools">
+    <button class="icon-btn theme-toggle" type="button" aria-label="Use the dark theme" data-theme-toggle><svg class="i moon"><use href="#i-moon"/></svg><svg class="i sun"><use href="#i-sun"/></svg></button>
+    <a class="repo" href="https://github.com/MedAfkir/workflow-automation" rel="noopener">
+      <svg class="i"><use href="#i-github"/></svg><span class="repo-name">MedAfkir/workflow-automation</span><span class="vh"> on GitHub</span>
+    </a>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="Chapters">
+    <section class="part"><h2>Start</h2><ul>
+      <li><a href="welcome.html">Welcome</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+      <li><a href="first-workflow.html">Your first workflow</a></li>
+    </ul></section>
+    <section class="part"><h2>Writing workflows</h2><ul>
+      <li><a href="tasks.html">Tasks</a></li>
+      <li><a href="index.html" aria-current="page">Dependencies</a></li>
+      <li><a href="inputs-and-templating.html">Inputs and templating</a></li>
+      <li><a href="triggers.html">Triggers</a></li>
+      <li><a href="the-editor.html">The editor</a></li>
+      <li><a href="wf-cli.html">The wf CLI</a></li>
+    </ul></section>
+    <section class="part"><h2>Running it</h2><ul>
+      <li><a href="installing.html">Installing</a></li>
+      <li><a href="configuring.html">Configuring</a></li>
+      <li><a href="secrets.html">Secrets</a></li>
+      <li><a href="deploying.html">Deploying</a></li>
+      <li><a href="watching-executions.html">Watching executions</a></li>
+      <li><a href="kill.html">Kill</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    </ul></section>
+    <section class="part"><h2>Inside the engine</h2><ul>
+      <li><a href="how-it-is-built.html">How it is built</a></li>
+      <li><a href="life-of-an-execution.html">The life of an execution</a></li>
+      <li><a href="writing-a-plugin.html">Writing a plugin</a></li>
+      <li><a href="running-the-tests.html">Running the tests</a></li>
+      <li><a href="contributing.html">Contributing</a></li>
+    </ul></section>
+  </nav>
+  <div class="drawer-foot">
+    <button class="theme-toggle" type="button" aria-label="Use the dark theme" data-theme-toggle><svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg><span data-theme-label>Dark theme</span></button>
+    <a href="https://github.com/MedAfkir/workflow-automation" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+  </div>
+  <div class="scrim" aria-hidden="true"></div>
+
+  <main class="content" id="main">
+    <details class="toc-inline">
+      <summary><span class="wrap"><span class="label">On this page<span class="vh">:</span></span><span class="mark" aria-hidden="true"></span><span data-toc-current>Overview</span><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></span></summary>
+      <div class="panel"><div class="wrap">
+          <ol class="rail">
+            <li data-state="current"><a href="#top">Overview</a></li>
+            <li data-state="pending"><a href="#three-ways">Three ways to say it</a></li>
+            <li data-state="pending"><a href="#side-by-side">Running things side by side</a></li>
+            <li data-state="pending"><a href="#several">Waiting for several tasks</a></li>
+          </ol>
+      </div></div>
+    </details>
+    <article class="article" id="top">
+      <div class="title-row">
+        <h1>Dependencies</h1>
+        <div class="actions">
+          <div class="split">
+            <button class="btn" type="button" data-copy-page><svg class="i"><use href="#i-copy"/></svg>Copy page</button>
+            <button class="btn" type="button" aria-label="More ways to use this page" aria-haspopup="menu" aria-expanded="false" aria-controls="page-menu" data-menu-toggle><svg class="i"><use href="#i-chevron"/></svg></button>
+          </div>
+          <button class="btn" type="button" data-share><svg class="i"><use href="#i-share"/></svg>Share</button>
+          <div class="menu" id="page-menu" role="menu" aria-label="Use this page" hidden>
+            <a role="menuitem" href="dependencies.md" target="_blank" rel="noopener"><svg class="i"><use href="#i-file"/></svg><strong>View as Markdown</strong><span></span><small>The plain source of this page</small></a>
+            <hr>
+            <a role="menuitem" data-ai="chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg><strong>Open in ChatGPT</strong><svg class="i ext"><use href="#i-ext"/></svg><small>Ask questions with this page loaded</small></a>
+            <a role="menuitem" data-ai="claude" href="https://claude.ai/new" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg><strong>Open in Claude</strong><svg class="i ext"><use href="#i-ext"/></svg><small>Ask questions with this page loaded</small></a>
+            <hr>
+            <button role="menuitem" type="button" data-mcp-open><svg class="i"><use href="#i-plug"/></svg><strong>Connect with MCP</strong><span></span><small>Let your AI tool search the whole manual</small></button>
+          </div>
+          <div class="mcp" id="mcp" role="dialog" aria-labelledby="mcp-title" hidden>
+            <h2 id="mcp-title">Connect the manual over MCP</h2>
+            <p>Your AI tool can then search and read every chapter while you work. Run this once:</p>
+            <div class="cmd"><code id="mcp-cmd">claude mcp add --transport http workflow-manual [MCP server URL]</code><button class="icon-btn" type="button" aria-label="Copy the command" data-copy-target="mcp-cmd"><svg class="i"><use href="#i-copy"/></svg></button></div>
+            <p class="after">Other tools take the same URL in their MCP settings.</p>
+            <button class="close" type="button" aria-label="Close" data-mcp-close><svg class="i"><use href="#i-x"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prose">
+        <p class="lede">A task starts once every task it depends on has finished. Most of the time you won't write that down at all: a task without <code>dependsOn</code> waits for the one declared just above it, so your list runs top to bottom, the way you read it.</p>
+        <p>That's fine until two things don't need each other. In the morning-issues workflow, checking GitHub's status page has nothing to do with fetching the issues, so there's no reason to make one wait for the other.</p>
+
+        <figure class="example">
+          <figcaption class="example-bar"><span>morning-issues.yaml</span><button class="icon-btn" type="button" aria-label="Copy morning-issues.yaml" data-copy-target="yaml"><svg class="i"><use href="#i-copy"/></svg></button></figcaption>
+          <div class="plate">
+<pre id="yaml"><span class="k">namespace:</span> demo
+<span class="k">key:</span> morning-issues
+<span class="k">tasks:</span>
+  <span class="hl" data-n="1">- <span class="k">id:</span> fetch</span>
+    <span class="k">type:</span> io.workflowplatform.builtin.Http
+    <span class="k">config:</span>
+      <span class="k">url:</span> "https://api.github.com/repos/acme/shop/issues"
+
+  - <span class="k">id:</span> status
+    <span class="k">type:</span> io.workflowplatform.builtin.Http
+    <span class="hl" data-n="2"><span class="k">dependsOn:</span> []</span>
+    <span class="k">config:</span>
+      <span class="k">url:</span> "https://www.githubstatus.com/api/v2/status.json"
+
+  - <span class="k">id:</span> report
+    <span class="k">type:</span> io.workflowplatform.builtin.Log
+    <span class="hl" data-n="3"><span class="k">dependsOn:</span> [fetch, status]</span>
+    <span class="k">config:</span>
+      <span class="k">message:</span> "Morning report for acme/shop is ready"</pre>
+            <ol class="notes">
+              <li><span class="n" aria-hidden="true">1</span><b>No <code>dependsOn</code></b><p>Runs first: nothing is declared above it.</p></li>
+              <li><span class="n" aria-hidden="true">2</span><b><code>dependsOn: []</code></b><p>Starts right away, next to fetch.</p></li>
+              <li><span class="n" aria-hidden="true">3</span><b><code>dependsOn: [fetch, status]</code></b><p>Waits until both have finished.</p></li>
+            </ol>
+            <svg class="lead" aria-hidden="true"></svg>
+          </div>
+        </figure>
+
+        <h2 id="three-ways">Three ways to say it</h2>
+        <p>There's only one property, and it reads three ways.</p>
+        <table class="table">
+          <thead><tr><th scope="col">You write</th><th scope="col">The task starts</th></tr></thead>
+          <tbody>
+            <tr><td class="none">nothing</td><td>after the task declared above it</td></tr>
+            <tr><td>dependsOn: []</td><td>right away</td></tr>
+            <tr><td>dependsOn: [a, b]</td><td>once <code>a</code> and <code>b</code> have both finished</td></tr>
+          </tbody>
+        </table>
+        <p class="note">A task can only depend on tasks in the same workflow. Name one that doesn't exist, or close a loop, and the editor flags it as you type; the engine won't publish it either.</p>
+
+        <h2 id="side-by-side">Running things side by side</h2>
+        <p>I'd reach for <code>dependsOn: []</code> whenever a task talks to a different system than its neighbours. Two calls to unrelated APIs gain nothing from queuing, and you'll see it in the execution's graph: both tasks run at the same time.</p>
+
+        <h2 id="several">Waiting for several tasks</h2>
+        <p>List them all. <code>report</code> waits for <code>fetch</code> and <code>status</code>, whichever finishes last, and the order you list them in doesn't matter.</p>
+        <p>An empty list means nothing, not everything. If a task should wait for every task above it, name each one.</p>
+        <p>I won't get into how tasks pass data to each other here. That's what the next chapter is for.</p>
+      </div>
+
+      <section class="feedback" aria-labelledby="fb-title">
+        <h2 id="fb-title">Was this page helpful?</h2>
+        <div class="choices" role="group" aria-labelledby="fb-title">
+          <button class="choice" type="button" aria-pressed="false" data-feedback="yes"><svg class="i" aria-hidden="true"><use href="#i-smile"/></svg>Yes</button>
+          <button class="choice" type="button" aria-pressed="false" data-feedback="partly"><svg class="i" aria-hidden="true"><use href="#i-meh"/></svg>Partly</button>
+          <button class="choice" type="button" aria-pressed="false" data-feedback="no"><svg class="i" aria-hidden="true"><use href="#i-frown"/></svg>No</button>
+        </div>
+        <p class="thanks" aria-live="polite"></p>
+      </section>
+
+      <div class="meta">
+        <a data-edit href="#"><svg class="i"><use href="#i-pencil"/></svg>Edit this page on GitHub</a>
+        <span>Updated <time datetime="2026-12-09">9 December 2026</time></span>
+      </div>
+
+      <nav class="pager" aria-label="Previous and next chapter">
+        <a class="prev" href="tasks.html"><span class="dir"><svg class="i"><use href="#i-left"/></svg>Previous</span><span class="ttl">Tasks</span></a>
+        <a class="next" href="inputs-and-templating.html"><span class="dir">Next<svg class="i"><use href="#i-right"/></svg></span><span class="ttl">Inputs and templating</span></a>
+      </nav>
+    </article>
+  </main>
+
+  <aside class="toc" aria-labelledby="toc-title">
+    <h2 id="toc-title">On this page</h2>
+    <ol class="rail">
+      <li data-state="current"><a href="#top">Overview</a></li>
+      <li data-state="pending"><a href="#three-ways">Three ways to say it</a></li>
+      <li data-state="pending"><a href="#side-by-side">Running things side by side</a></li>
+      <li data-state="pending"><a href="#several">Waiting for several tasks</a></li>
+    </ol>
+  </aside>
+</div>
+
+<dialog class="search" aria-label="Search the manual">
+  <div class="search-field"><svg class="i"><use href="#i-search"/></svg><label class="vh" for="q">Search the manual</label><input id="q" type="search" placeholder="Search chapters and sections" autocomplete="off"><kbd>Esc</kbd></div>
+  <ul class="results" id="results"></ul>
+  <div class="search-foot"><span><kbd>Up</kbd> <kbd>Down</kbd> to move</span><span><kbd>Enter</kbd> to open</span></div>
+</dialog>
+<div class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const DOCS_REPO = 'MedAfkir/workflow-automation-docs';
+  const SOURCE_PATH = 'prototype/dependencies.md';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const toastEl = $('.toast');
+  let toastTimer;
+  const toast = (msg) => {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2200);
+  };
+  const copy = async (text, msg) => {
+    try { await navigator.clipboard.writeText(text); toast(msg); }
+    catch { toast('Copy failed: select the text and copy it by hand'); }
+  };
+  const mdUrl = () => new URL('dependencies.md', location.href).href;
+
+  const root = document.documentElement;
+  const themeBtns = $$('[data-theme-toggle]');
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const showTheme = () => {
+    const dark = root.dataset.theme === 'dark';
+    themeBtns.forEach((btn) => btn.setAttribute('aria-label', dark ? 'Use the light theme' : 'Use the dark theme'));
+    $$('[data-theme-label]').forEach((label) => { label.textContent = dark ? 'Light theme' : 'Dark theme'; });
+  };
+  themeBtns.forEach((btn) => btn.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+    showTheme();
+  }));
+  system.addEventListener('change', () => {
+    let saved = null;
+    try { saved = localStorage.getItem('theme'); } catch {}
+    if (!saved) { root.dataset.theme = system.matches ? 'dark' : 'light'; showTheme(); }
+  });
+  showTheme();
+
+  $('[data-edit]').href = `https://github.com/${DOCS_REPO}/edit/develop/${SOURCE_PATH}`;
+
+  let mdCache;
+  $('[data-copy-page]').addEventListener('click', async () => {
+    try {
+      mdCache ??= await (await fetch('dependencies.md')).text();
+      copy(mdCache, 'Page copied as Markdown');
+    } catch { copy(mdUrl(), 'Markdown link copied'); }
+  });
+
+  $$('[data-copy-target]').forEach((b) => b.addEventListener('click', () => {
+    copy($('#' + b.dataset.copyTarget).textContent, 'Copied');
+  }));
+
+  const prompt = () => `Read ${mdUrl()} so I can ask you questions about it.`;
+  $('[data-ai="chatgpt"]').addEventListener('click', (e) => { e.currentTarget.href = 'https://chatgpt.com/?q=' + encodeURIComponent(prompt()); });
+  $('[data-ai="claude"]').addEventListener('click', (e) => { e.currentTarget.href = 'https://claude.ai/new?q=' + encodeURIComponent(prompt()); });
+
+  const menu = $('#page-menu');
+  const toggle = $('[data-menu-toggle]');
+  const mcp = $('#mcp');
+  const items = () => $$('[role="menuitem"]', menu);
+  const closeMenu = (focus) => { menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); if (focus) toggle.focus(); };
+  const openMenu = () => { mcp.hidden = true; menu.hidden = false; toggle.setAttribute('aria-expanded', 'true'); items()[0].focus(); };
+  toggle.addEventListener('click', () => (menu.hidden ? openMenu() : closeMenu(false)));
+  menu.addEventListener('keydown', (e) => {
+    const list = items(); const i = list.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); list[(i + 1) % list.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
+    if (e.key === 'Escape') closeMenu(true);
+    if (e.key === 'Tab') closeMenu(false);
+  });
+  menu.addEventListener('click', (e) => { if (e.target.closest('a')) closeMenu(false); });
+  $('[data-mcp-open]').addEventListener('click', () => { closeMenu(false); mcp.hidden = false; $('[data-copy-target]', mcp).focus(); });
+  $('[data-mcp-close]').addEventListener('click', () => { mcp.hidden = true; toggle.focus(); });
+  mcp.addEventListener('keydown', (e) => { if (e.key === 'Escape') { mcp.hidden = true; toggle.focus(); } });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.actions')) { if (!menu.hidden) closeMenu(false); mcp.hidden = true; }
+  });
+
+  $('[data-share]').addEventListener('click', async () => {
+    const data = { title: document.title, url: location.href };
+    if (navigator.share) { try { await navigator.share(data); } catch {} return; }
+    copy(location.href, 'Link copied');
+  });
+
+  // Each note sits level with the line it explains; a note pushed down by the one above gets a bent leader.
+  const plate = $('.plate');
+  const noteList = $('.notes', plate);
+  const notes = $$('li', noteList);
+  const lead = $('.lead', plate);
+  const layoutPlate = () => {
+    if (getComputedStyle(plate).getPropertyValue('--side').trim() !== '1') {
+      notes.forEach((li) => { li.style.top = ''; });
+      noteList.style.minHeight = '';
+      lead.innerHTML = '';
+      return;
+    }
+    const pr = plate.getBoundingClientRect();
+    const offset = noteList.getBoundingClientRect().top - pr.top;
+    let floor = 0;
+    let svg = '';
+    notes.forEach((li, i) => {
+      const line = $(`.hl[data-n="${i + 1}"]`, plate).getBoundingClientRect();
+      const y = Math.round(line.top + line.height / 2 - pr.top) + 0.5;
+      const top = Math.max(Math.round(y - 12 - offset), floor);
+      li.style.top = top + 'px';
+      floor = top + li.offsetHeight + 18;
+      const n = $('.n', li).getBoundingClientRect();
+      const x1 = Math.round(line.right - pr.left) + 10;
+      const xc = Math.round(n.left - pr.left);
+      const cy = top + 12 + offset + 0.5;
+      const path = cy === y ? `M${x1} ${y}H${xc}` : `M${x1} ${y}H${xc - 28}L${xc} ${cy}`;
+      svg += `<path d="${path}"/><circle cx="${x1}" cy="${y}" r="2.5"/>`;
+    });
+    noteList.style.minHeight = floor + 'px';
+    lead.innerHTML = svg;
+  };
+  new ResizeObserver(layoutPlate).observe(plate);
+  document.fonts.ready.then(layoutPlate);
+
+  const thanks = $('.thanks');
+  const replies = {
+    yes: 'Thanks. Glad it did its job.',
+    partly: 'Thanks. What was missing? ',
+    no: 'Sorry about that. What were you looking for? ',
+  };
+  $$('[data-feedback]').forEach((b) => b.addEventListener('click', () => {
+    $$('[data-feedback]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    const v = b.dataset.feedback;
+    thanks.textContent = replies[v];
+    if (v !== 'yes') {
+      const a = document.createElement('a');
+      const body = encodeURIComponent(`Page: Dependencies\nVerdict: ${v}\n\nWhat was missing:\n`);
+      a.href = `https://github.com/${DOCS_REPO}/issues/new?title=${encodeURIComponent('Docs feedback: Dependencies')}&body=${body}`;
+      a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Tell me on GitHub';
+      thanks.append(a);
+    }
+  }));
+
+  const rails = $$('.rail').map((ol) => $$('li', ol));
+  const targets = rails[0].map((li) => $($('a', li).getAttribute('href')));
+  const tocInline = $('.toc-inline');
+  const currentLabel = $('[data-toc-current]', tocInline);
+  $$('a', tocInline).forEach((a) => a.addEventListener('click', () => { tocInline.open = false; }));
+  const spy = () => {
+    const line = window.innerHeight * 0.3;
+    let current = 0;
+    targets.forEach((t, i) => { if (t.getBoundingClientRect().top - line <= 0) current = i; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = targets.length - 1;
+    rails.forEach((items) => items.forEach((li, i) => {
+      li.dataset.state = i < current ? 'done' : i === current ? 'current' : 'pending';
+      const a = $('a', li);
+      i === current ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current');
+    }));
+    currentLabel.textContent = $('a', rails[0][current]).textContent.trim();
+  };
+  let ticking = false;
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { spy(); ticking = false; }); } }, { passive: true });
+  spy();
+
+  const dialog = $('.search');
+  const q = $('#q');
+  const results = $('#results');
+  const index = [
+    ...$$('.sidebar .part').flatMap((part) => $$('a', part).map((a) => ({ title: a.textContent, where: $('h2', part).textContent, href: a.getAttribute('href') }))),
+    ...$$('.prose h2').map((h) => ({ title: h.textContent, where: 'Dependencies', href: '#' + h.id })),
+  ];
+  const render = () => {
+    const term = q.value.trim().toLowerCase();
+    const hits = index.filter((x) => !term || x.title.toLowerCase().includes(term)).slice(0, 8);
+    results.replaceChildren(...hits.map((x, i) => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = x.href; a.setAttribute('aria-selected', String(i === 0));
+      a.innerHTML = '<span></span><span class="where"></span>';
+      a.firstChild.textContent = x.title; a.lastChild.textContent = x.where;
+      a.addEventListener('click', () => dialog.close());
+      li.append(a); return li;
+    }));
+    if (!hits.length) results.innerHTML = '<li class="empty">No chapter or section matches that. Try a shorter word.</li>';
+  };
+  const openSearch = () => { if (dialog.open) return; if (drawerOpen()) setNav(false, { returnFocus: false }); q.value = ''; render(); dialog.showModal(); q.focus(); };
+  $('.search-open').addEventListener('click', openSearch);
+  q.addEventListener('input', render);
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('keydown', (e) => {
+    const links = $$('a', results); if (!links.length) return;
+    const i = links.findIndex((a) => a.getAttribute('aria-selected') === 'true');
+    const move = (n) => { links.forEach((a) => a.setAttribute('aria-selected', 'false')); links[n].setAttribute('aria-selected', 'true'); links[n].scrollIntoView({ block: 'nearest' }); };
+    if (e.key === 'ArrowDown') { e.preventDefault(); move((i + 1) % links.length); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); move((i - 1 + links.length) % links.length); }
+    if (e.key === 'Enter' && document.activeElement === q) { e.preventDefault(); links[Math.max(i, 0)].click(); }
+  });
+  addEventListener('keydown', (e) => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
+    if ((e.key === '/' && !typing) || (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); openSearch(); }
+  });
+
+  const sidebar = $('#sidebar');
+  const navBtn = $('.nav-toggle');
+  const scrim = $('.scrim');
+  const currentChapter = $('a[aria-current="page"]', sidebar);
+  // Usual fade depths, 40px at the top and 48px at the bottom, from the stylesheet.
+  const FADE_TOP = 40;
+  const FADE_BOTTOM = 48;
+  const labels = $$('.part h2, .part a', sidebar);
+  // A label's letters: its text box (a link's box less its padding), less about 4px of line spacing above and below.
+  const lettersOf = (el) => {
+    const r = el.getBoundingClientRect();
+    const pad = (el.tagName === 'A' ? parseFloat(getComputedStyle(el).paddingTop) : 0) + 4;
+    return { el, top: r.top + pad, bottom: r.bottom - pad };
+  };
+  // Each fade is transparent at its inner end and solid ground over its outer 30%; letters show through as a cue
+  // once they reach its half-drawn middle. When an edge with chapters beyond it falls in the gap between two parts,
+  // its fade would lie over nothing, so it stretches (up to 104px) until the row before the gap sits at that middle.
+  const edges = () => {
+    const max = sidebar.scrollHeight - sidebar.clientHeight;
+    const above = sidebar.scrollTop > 8;
+    const below = sidebar.scrollTop < max - 8;
+    sidebar.classList.toggle('more-above', above);
+    sidebar.classList.toggle('more-below', below);
+    const box = sidebar.getBoundingClientRect();
+    const letters = labels.map(lettersOf);
+    const current = lettersOf(currentChapter);
+    let top = FADE_TOP;
+    let bottom = FADE_BOTTOM;
+    // A row counts as the cue when at least 6px of its letters stand clear of the solid part and they reach the half-drawn middle.
+    const solidBottom = box.bottom - FADE_BOTTOM * 0.3;
+    const solidTop = box.top + FADE_TOP * 0.3;
+    if (below && !letters.some((l) => l.top <= solidBottom - 6 && l.bottom >= box.bottom - FADE_BOTTOM * 0.65 + 2)) {
+      const last = letters.filter((l) => l.top <= solidBottom - 6).pop();
+      const depth = last && Math.min(104, (box.bottom - (last.top + last.bottom) / 2) / 0.65);
+      if (last && last.el !== currentChapter && current.bottom < box.bottom - depth) bottom = depth;
+    }
+    if (above && !letters.some((l) => l.bottom >= solidTop + 6 && l.top <= box.top + FADE_TOP * 0.65 - 2)) {
+      const first = letters.find((l) => l.bottom >= solidTop + 6);
+      const depth = first && Math.min(104, ((first.top + first.bottom) / 2 - box.top) / 0.65);
+      if (first && first.el !== currentChapter && current.top > box.top + depth) top = depth;
+    }
+    sidebar.style.setProperty('--fade-top', `${top}px`);
+    sidebar.style.setProperty('--fade-bottom', `${bottom}px`);
+  };
+  let edgesQueued = false;
+  const queueEdges = () => {
+    if (edgesQueued) return;
+    edgesQueued = true;
+    requestAnimationFrame(() => { edgesQueued = false; edges(); });
+  };
+  // Scroll the sidebar itself, never the page, so the current chapter sits a third of the way down, clear of the faded edges.
+  const showCurrent = () => {
+    const box = sidebar.getBoundingClientRect();
+    const link = currentChapter.getBoundingClientRect();
+    if (link.top < box.top + FADE_TOP || link.bottom > box.bottom - FADE_BOTTOM) sidebar.scrollTop += link.top - box.top - sidebar.clientHeight / 3;
+    edges();
+  };
+  const savedScroll = Number(sessionStorage.getItem('sidebar-scroll'));
+  if (savedScroll) sidebar.scrollTop = savedScroll;
+  showCurrent();
+  document.fonts.ready.then(showCurrent);
+  sidebar.addEventListener('scroll', queueEdges, { passive: true });
+  addEventListener('resize', queueEdges);
+  addEventListener('pagehide', () => sessionStorage.setItem('sidebar-scroll', String(sidebar.scrollTop)));
+  // While the drawer is open, everything behind it except its own button is inert: no focus, no clicks, hidden from screen readers.
+  // The scrim stays live so a tap on it still closes the drawer.
+  const behindDrawer = [$('.skip'), ...$$('.masthead > :not(.nav-toggle)'), ...$$('.layout > :not(#sidebar):not(.drawer-foot):not(.scrim)')];
+  const drawerOpen = () => sidebar.classList.contains('open');
+  const setNav = (open, { returnFocus = true } = {}) => {
+    sidebar.classList.toggle('open', open); scrim.classList.toggle('on', open);
+    navBtn.setAttribute('aria-expanded', String(open));
+    behindDrawer.forEach((el) => { el.inert = open; });
+    $('use', navBtn).setAttribute('href', open ? '#i-x' : '#i-menu');
+    if (open) { showCurrent(); currentChapter.focus({ preventScroll: true }); } else if (returnFocus) navBtn.focus();
+  };
+  navBtn.addEventListener('click', () => setNav(!drawerOpen()));
+  scrim.addEventListener('click', () => setNav(false));
+  document.addEventListener('keydown', (e) => {
+    if (!drawerOpen() || dialog.open) return;
+    if (e.key === 'Escape') { e.preventDefault(); setNav(false); return; }
+    // Tab and Shift+Tab cycle through the menu button, the chapters and the bottom bar instead of leaving the page for the browser's own controls.
+    if (e.key !== 'Tab') return;
+    const last = $('.drawer-foot a');
+    if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); navBtn.focus(); }
+    else if (e.shiftKey && document.activeElement === navBtn) { e.preventDefault(); last.focus(); }
+  });
+  // Widening the window past the drawer's breakpoint while it is open would leave the page inert with no button to close it.
+  matchMedia('(max-width:900px)').addEventListener('change', (e) => { if (!e.matches && drawerOpen()) setNav(false, { returnFocus: false }); });
+})();
+</script>
+</body>
+</html>

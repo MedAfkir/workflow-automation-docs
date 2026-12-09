@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round">
+  <style>
+    .line{stroke:oklch(0.250 0.020 195)}
+    .end{fill:oklch(0.500 0.100 195);stroke:oklch(0.500 0.100 195)}
+    @media (prefers-color-scheme:dark){
+      .line{stroke:oklch(0.955 0.006 195)}
+      .end{fill:oklch(0.780 0.125 195);stroke:oklch(0.780 0.125 195)}
+    }
+  </style>
+  <path class="line" d="M7.4 6.6c4.6 0 4.6 5.4 9.2 5.4"/>
+  <path class="line" d="M7.4 17.4c4.6 0 4.6-5.4 9.2-5.4"/>
+  <circle class="line" cx="5" cy="6" r="2.4"/>
+  <circle class="line" cx="5" cy="18" r="2.4"/>
+  <circle class="end" cx="19" cy="12" r="2.4"/>
+</svg>
