@@ -152,8 +152,8 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 .prose h3{margin:40px 0 8px;font-size:20px;line-height:1.35;font-weight:700;letter-spacing:-.01em;color:var(--fg);text-wrap:balance}
 .prose h2+h3{margin-top:20px}
 /* the script sets each heading and its link side by side in a wrapper that carries the heading's type and spacing */
-.section-head{margin:56px 0 12px;font-size:26px;line-height:1.25;font-weight:700;letter-spacing:-.015em;color:var(--fg)}
-.section-head.h3{margin:40px 0 8px;font-size:20px;line-height:1.35;letter-spacing:-.01em;text-wrap:balance}
+.section-head{margin:56px 0 12px;font-size:26px;line-height:1.25;font-weight:700;letter-spacing:-.015em;color:var(--fg);text-wrap:balance}
+.section-head.h3{margin:40px 0 8px;font-size:20px;line-height:1.35;letter-spacing:-.01em}
 .section-head:not(.h3)+.section-head.h3{margin-top:20px}
 .prose .section-head>:is(h2,h3){display:inline;margin:0;font:inherit;letter-spacing:inherit}
 .section-head .anchor{display:inline-grid;place-items:center;width:28px;height:28px;margin-left:6px;vertical-align:-2px;border-radius:8px;color:var(--fg-mute);opacity:0;transition:opacity .15s,color .15s,background-color .15s}
@@ -167,15 +167,16 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 .prose code{font-family:var(--mono);font-size:.84em;padding:2px 5px;border-radius:5px;background:var(--raised);color:var(--fg);overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .prose pre code{font:inherit;padding:0;border-radius:0;background:none;color:inherit}
 /* italic packs more letters into a line, so a note gets a shorter measure (about 75 characters) */
-/* lists keep the paragraph's measure and ink; markers hang in a 1.3em indent, in mute ink */
-.prose :is(ul,ol){max-width:36em;margin:0 0 20px;padding-left:1.3em;color:var(--fg-dim)}
-.prose li{padding-left:.35em;text-wrap:pretty}
-.prose li+li{margin-top:8px}
-.prose li>:is(ul,ol){margin:8px 0 0}
-.prose li>p{margin:0}
-.prose li>p+p{margin-top:8px}
-.prose li::marker{color:var(--fg-mute)}
-.prose ol>li::marker{font-weight:700;font-variant-numeric:tabular-nums}
+/* lists keep the paragraph's measure and ink; markers hang in a 1.3em indent, in mute ink.
+   Only the prose's own lists (no class): a component's list, like the example's notes, keeps its own rules. */
+.prose :is(ul,ol):not([class]){max-width:36em;margin:0 0 20px;padding-left:1.3em;color:var(--fg-dim)}
+.prose :is(ul,ol):not([class])>li{padding-left:.35em;text-wrap:pretty}
+.prose :is(ul,ol):not([class])>li+li{margin-top:8px}
+.prose :is(ul,ol):not([class])>li>:is(ul,ol){margin:8px 0 0}
+.prose :is(ul,ol):not([class])>li>p{margin:0}
+.prose :is(ul,ol):not([class])>li>p+p{margin-top:8px}
+.prose :is(ul,ol):not([class])>li::marker{color:var(--fg-mute)}
+.prose ol:not([class])>li::marker{font-weight:700;font-variant-numeric:tabular-nums}
 /* a quotation (an error message, a line from a spec) is set in by a hairline; italic stays the note's */
 .prose blockquote{max-width:34em;margin:0 0 20px;padding:2px 0 2px 20px;border-left:1px solid var(--line-strong);color:var(--fg-dim)}
 .prose blockquote p{margin:0 0 12px}
@@ -346,7 +347,7 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
   .table.cards tr{padding:14px 0;border-bottom:1px solid var(--line)}
   .table.cards tbody tr:first-child{border-top:1px solid var(--line-strong)}
   .table.cards td{display:grid;grid-template-columns:7em minmax(0,1fr);gap:0 12px;align-items:baseline;width:auto;padding:3px 0;border:0}
-  .table.cards td::before{content:attr(data-label) / "";font-size:14.5px;line-height:1.5;color:var(--fg-mute)}
+  .table.cards td::before{content:attr(data-label) / "";font-size:14.5px;font-style:normal;line-height:1.5;color:var(--fg-mute)}
   .table.cards td:first-child{display:block;padding:0 0 6px}
   .table.cards td:first-child::before{content:none}
 }
@@ -683,7 +684,8 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
     a.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-link"/></svg>';
     a.addEventListener('click', () => copy(new URL(`#${h.id}`, location.href).href, 'Link to this section copied'));
     h.before(head);
-    head.append(h, a);
+    // A word joiner keeps the link on the heading's last line: browsers may otherwise break before an inline box.
+    head.append(h, '⁠', a);
   });
 
   const prompt = () => `Read ${mdUrl()} so I can ask you questions about it.`;
@@ -783,14 +785,16 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
       let svg = '';
       notes.forEach((li, i) => {
         const line = chip(i).getBoundingClientRect();
-        const y = Math.round(line.top + line.height / 2 - pr.top) + 0.5;
-        const top = Math.max(Math.round(y - 12 - offset), floor);
+        // Place the chip from the line's whole-pixel centre; the half pixel only keeps the 1px leader crisp.
+        const centre = Math.round(line.top + line.height / 2 - pr.top);
+        const y = centre + 0.5;
+        const top = Math.max(Math.round(centre - 12 - offset), floor);
         li.style.top = top + 'px';
         floor = top + li.offsetHeight + 18;
         const n = $('.n', li).getBoundingClientRect();
         const x1 = Math.round(line.right - pr.left) + 10;
         const xc = Math.round(n.left - pr.left);
-        const cy = top + 12 + offset + 0.5;
+        const cy = Math.round(top + 12 + offset) + 0.5;
         const path = cy === y ? `M${x1} ${y}H${xc}` : `M${x1} ${y}H${xc - 28}L${xc} ${cy}`;
         svg += `<path d="${path}"/><circle cx="${x1}" cy="${y}" r="2.5"/>`;
       });
