@@ -150,7 +150,8 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 @media (hover:hover){.prose h2 .anchor:hover{background:var(--hover);color:var(--fg)}}
 /* without hover, the link stays in view */
 @media (hover:none){.prose h2 .anchor{opacity:1}}
-.prose code{font-family:var(--mono);font-size:.84em;padding:2px 5px;border-radius:5px;background:var(--raised);color:var(--fg)}
+/* long code (a URL, a full type name) breaks anywhere rather than push the page sideways, and each piece keeps its chip */
+.prose code{font-family:var(--mono);font-size:.84em;padding:2px 5px;border-radius:5px;background:var(--raised);color:var(--fg);overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 /* italic packs more letters into a line, so a note gets a shorter measure (about 75 characters) */
 .prose .note{max-width:32em;font-style:italic;color:var(--fg-dim)}
 .table{width:100%;margin:20px 0 22px;border-collapse:collapse}
@@ -161,7 +162,9 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 
 /* the annotated example: YAML on the left, a leader from each line that matters to its note on the right */
 .example{--w:min(820px,100cqi + 96px);width:var(--w);margin:32px 0 8px calc((min(720px,100cqi) - var(--w)) / 2);border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
-.example-bar{display:flex;align-items:center;justify-content:space-between;height:42px;padding:0 6px 0 18px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12.5px;color:var(--fg-dim)}
+/* a long file name wraps and the bar grows with it */
+.example-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;padding:4px 6px 4px 18px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12.5px;color:var(--fg-dim)}
+.example-bar span{min-width:0;overflow-wrap:anywhere;line-height:1.45}
 .plate{--side:1;position:relative;display:grid;grid-template-columns:max-content minmax(0,1fr)}
 .plate pre{margin:0;padding:18px 20px 22px 20px;font-family:var(--mono);font-size:13px;line-height:22px;color:var(--fg);tab-size:2}
 .k{color:var(--fg-mute)}
@@ -287,7 +290,7 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
   .actions{width:100%}
   .menu,.mcp{left:0;right:auto;width:min(400px,calc(100vw - 40px))}
   .pager{grid-template-columns:1fr}
-  .table td:first-child{white-space:nowrap;width:auto}
+  .table td:first-child{width:auto}
   .example{--w:100cqi}
   .plate pre{font-size:12.5px}
   .prose .lede{font-size:19px}
