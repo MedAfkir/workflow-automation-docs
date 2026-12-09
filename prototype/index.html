@@ -133,23 +133,34 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 .mcp p{margin:0 0 12px;font-size:14.5px;line-height:1.5;color:var(--fg-dim)}
 .mcp p.after{margin:12px 0 0}
 .cmd{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-family:var(--mono);font-size:12.5px;line-height:1.5}
-.cmd code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+/* the command wraps, so you see all of it before you copy it */
+.cmd code{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .mcp .close{position:absolute;top:10px;right:10px;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;color:var(--fg-mute)}
 .mcp .close:hover{background:var(--hover);color:var(--fg)}
 
 .prose p{max-width:36em;margin:0 0 20px;color:var(--fg-dim)}
-.prose .lede{font-size:20px;line-height:1.55;color:var(--fg)}
+/* no paragraph or note ends on a lone word */
+.prose p,.notes p,.thanks{text-wrap:pretty}
+/* the lede keeps the body's 612px measure, so the first two blocks share a right edge */
+.prose .lede{max-width:30.6em;font-size:20px;line-height:1.55;color:var(--fg)}
 .prose h2{margin:56px 0 12px;font-size:26px;line-height:1.25;font-weight:700;letter-spacing:-.015em;color:var(--fg)}
+.prose h2 .anchor{display:inline-grid;place-items:center;width:28px;height:28px;margin-left:6px;vertical-align:-2px;border-radius:8px;color:var(--fg-mute);opacity:0;transition:opacity .15s,color .15s,background-color .15s}
+.prose h2 .anchor .i{width:18px;height:18px}
+.prose h2:hover .anchor,.prose h2 .anchor:focus-visible{opacity:1}
+@media (hover:hover){.prose h2 .anchor:hover{background:var(--hover);color:var(--fg)}}
+/* without hover, the link stays in view */
+@media (hover:none){.prose h2 .anchor{opacity:1}}
 .prose code{font-family:var(--mono);font-size:.84em;padding:2px 5px;border-radius:5px;background:var(--raised);color:var(--fg)}
-.prose .note{font-style:italic;color:var(--fg-dim)}
+/* italic packs more letters into a line, so a note gets a shorter measure (about 75 characters) */
+.prose .note{max-width:32em;font-style:italic;color:var(--fg-dim)}
 .table{width:100%;margin:20px 0 22px;border-collapse:collapse}
 .table th{padding:0 16px 10px 0;border-bottom:1px solid var(--line-strong);text-align:left;font-size:14.5px;font-weight:700;color:var(--fg)}
 .table td{padding:13px 16px 13px 0;border-bottom:1px solid var(--line);vertical-align:top;font-size:16px;line-height:1.5;color:var(--fg-dim)}
-.table td:first-child{width:42%;font-family:var(--mono);font-size:14px;color:var(--fg)}
-.table td.none{font-family:var(--read);font-size:16px;font-style:italic;color:var(--fg-mute)}
+.table td:first-child{width:42%;color:var(--fg)}
+.table td.none{font-style:italic;color:var(--fg-mute)}
 
 /* the annotated example: YAML on the left, a leader from each line that matters to its note on the right */
-.example{--w:min(820px,100cqi + 96px);container:example/inline-size;width:var(--w);margin:32px 0 8px calc((min(720px,100cqi) - var(--w)) / 2);border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.example{--w:min(820px,100cqi + 96px);width:var(--w);margin:32px 0 8px calc((min(720px,100cqi) - var(--w)) / 2);border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
 .example-bar{display:flex;align-items:center;justify-content:space-between;height:42px;padding:0 6px 0 18px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12.5px;color:var(--fg-dim)}
 .plate{--side:1;position:relative;display:grid;grid-template-columns:max-content minmax(0,1fr)}
 .plate pre{margin:0;padding:18px 20px 22px 20px;font-family:var(--mono);font-size:13px;line-height:22px;color:var(--fg);tab-size:2}
@@ -159,18 +170,21 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 .notes li{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:24px 1fr;gap:0 12px;padding:0 16px}
 .n{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .notes b{display:block;padding-top:1px;font-size:15px;font-weight:700;line-height:22px;color:var(--fg)}
-.notes b code{font-family:var(--mono);font-size:12.5px;font-weight:500;white-space:nowrap}
+.notes b code{font-family:var(--mono);font-size:12.5px;font-weight:500;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .notes p{grid-column:2;margin:0;font-size:15px;line-height:1.5;color:var(--fg-dim)}
 .lead{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:var(--accent);stroke:var(--accent);stroke-width:1}
 .lead path{fill:none}
-@container example (width < 780px){
-  .plate{--side:0;display:block}
-  .plate pre{overflow-x:auto;padding-right:20px;scrollbar-width:thin}
-  .hl::after{content:attr(data-n);display:inline-grid;place-items:center;width:18px;height:18px;margin-left:10px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-family:var(--read);font-size:11px;font-weight:700;line-height:1;vertical-align:1px}
-  .notes{display:grid;gap:14px;padding:18px 20px 20px;border-left:0;border-top:1px dashed var(--line-strong)}
-  .notes li{position:static;padding:0}
-  .lead{display:none}
-}
+/* the notes stand beside the code while they keep 220px; narrower, they go under it (the script measures each example's code) */
+.stack .plate{--side:0;display:block}
+.stack .plate pre{overflow-x:auto;padding-right:20px;scrollbar-width:thin}
+.stack .hl::after{content:attr(data-n);display:inline-grid;place-items:center;width:18px;height:18px;margin-left:10px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-family:var(--read);font-size:11px;font-weight:700;line-height:1;vertical-align:1px}
+.stack .notes{display:grid;gap:14px;padding:18px 20px 20px;border-left:0;border-top:1px dashed var(--line-strong)}
+.stack .notes li{position:static;padding:0}
+.stack .lead{display:none}
+/* code that runs past the edge fades there, like the sidebar's edges */
+.stack .plate pre.more-right{mask-image:linear-gradient(to left,transparent,var(--fg) 40px)}
+.stack .plate pre.more-left{mask-image:linear-gradient(to right,transparent,var(--fg) 40px)}
+.stack .plate pre.more-left.more-right{mask-image:linear-gradient(to right,transparent,var(--fg) 40px calc(100% - 40px),transparent)}
 
 /* article end */
 .feedback{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:72px 0 0;padding:22px 0 0;border-top:1px solid var(--line)}
@@ -180,7 +194,8 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 .choice .i{width:18px;height:18px}
 .choice:hover{background:var(--hover);color:var(--fg)}
 .choice[aria-pressed="true"]{background:var(--selected);border-color:var(--accent-dim);color:var(--accent)}
-.thanks{flex-basis:100%;margin:0;font-size:15px;line-height:1.5;color:var(--fg-dim)}
+/* the reply's line is reserved, so answering moves nothing below it */
+.thanks{flex-basis:100%;min-height:1.5em;margin:0;font-size:15px;line-height:1.5;color:var(--fg-dim)}
 .meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;margin:28px 0 40px;font-size:14.5px;color:var(--fg-mute)}
 .meta a{display:inline-flex;align-items:center;gap:8px;color:var(--fg-dim);text-decoration:none}
 .meta a:hover{color:var(--fg);text-decoration:underline}
@@ -218,7 +233,8 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 .empty{padding:18px 12px;color:var(--fg-mute);font-size:15px}
 .search-foot{display:flex;gap:16px;padding:10px 14px;border-top:1px solid var(--line);font-size:13.5px;color:var(--fg-mute)}
 
-.toast{position:fixed;left:50%;bottom:24px;z-index:40;padding:10px 16px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);font-size:15px;opacity:0;transform:translate(-50%,8px);transition:opacity .2s var(--ease),transform .3s var(--ease);pointer-events:none}
+/* centred from the middle, so it sizes to its message instead of to half the screen */
+.toast{position:fixed;left:50%;bottom:24px;z-index:40;width:max-content;max-width:calc(100vw - 32px);padding:10px 16px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);font-size:15px;opacity:0;transform:translate(-50%,8px);transition:opacity .2s var(--ease),transform .3s var(--ease);pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .scrim,.drawer-foot{display:none}
 
@@ -279,6 +295,15 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 @media (max-width:420px){
   .choice{padding:0 11px 0 9px}
 }
+/* the content's controls take a 44px tap on touch screens without changing their look */
+@media (pointer:coarse){
+  .btn,.choice,.example-bar .icon-btn,.cmd .icon-btn,.prose h2 .anchor{position:relative}
+  .btn::before,.choice::before{content:"";position:absolute;inset:-4px 0}
+  .example-bar .icon-btn::before,.cmd .icon-btn::before{content:"";position:absolute;inset:-5px}
+  .mcp .close::before{content:"";position:absolute;inset:-7px}
+  .prose h2 .anchor::before{content:"";position:absolute;inset:-8px}
+  .meta a{padding:10px 0;margin:-10px 0}
+}
 /* drawer rows big enough for a thumb, on touch screens only */
 @media (max-width:900px) and (pointer:coarse){.part a{padding-top:12px;padding-bottom:12px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;transition-delay:0s!important}}
@@ -291,6 +316,8 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
@@ -445,8 +472,8 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
           <thead><tr><th scope="col">You write</th><th scope="col">The task starts</th></tr></thead>
           <tbody>
             <tr><td class="none">nothing</td><td>after the task declared above it</td></tr>
-            <tr><td>dependsOn: []</td><td>right away</td></tr>
-            <tr><td>dependsOn: [a, b]</td><td>once <code>a</code> and <code>b</code> have both finished</td></tr>
+            <tr><td><code>dependsOn: []</code></td><td>right away</td></tr>
+            <tr><td><code>dependsOn: [a, b]</code></td><td>once <code>a</code> and <code>b</code> have both finished</td></tr>
           </tbody>
         </table>
         <p class="note">A task can only depend on tasks in the same workflow. Name one that doesn't exist, or close a loop, and the editor flags it as you type; the engine won't publish it either.</p>
@@ -515,8 +542,8 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
     toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2200);
   };
   const copy = async (text, msg) => {
-    try { await navigator.clipboard.writeText(text); toast(msg); }
-    catch { toast('Copy failed: select the text and copy it by hand'); }
+    try { await navigator.clipboard.writeText(text); toast(msg); return true; }
+    catch { toast('Copy failed: select the text and copy it by hand'); return false; }
   };
   const mdUrl = () => new URL('dependencies.md', location.href).href;
 
@@ -550,9 +577,26 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
     } catch { copy(mdUrl(), 'Markdown link copied'); }
   });
 
-  $$('[data-copy-target]').forEach((b) => b.addEventListener('click', () => {
-    copy($('#' + b.dataset.copyTarget).textContent, 'Copied');
+  // The toast names what was copied (from the button's label), and the button shows a check for a moment.
+  $$('[data-copy-target]').forEach((b) => b.addEventListener('click', async () => {
+    const what = b.getAttribute('aria-label').replace(/^Copy /, '').replace(/^the (.)/, (_, c) => c.toUpperCase());
+    if (!(await copy($('#' + b.dataset.copyTarget).textContent, `${what} copied`))) return;
+    const icon = $('use', b);
+    icon.setAttribute('href', '#i-check');
+    clearTimeout(b.copiedTimer);
+    b.copiedTimer = setTimeout(() => icon.setAttribute('href', '#i-copy'), 1600);
   }));
+
+  // Each section heading carries a link to itself; following it also copies the address.
+  $$('.prose h2[id]').forEach((h) => {
+    const a = document.createElement('a');
+    a.className = 'anchor';
+    a.href = `#${h.id}`;
+    a.setAttribute('aria-label', 'Copy a link to this section');
+    a.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-link"/></svg>';
+    a.addEventListener('click', () => copy(new URL(`#${h.id}`, location.href).href, 'Link to this section copied'));
+    h.append(a);
+  });
 
   const prompt = () => `Read ${mdUrl()} so I can ask you questions about it.`;
   $('[data-ai="chatgpt"]').addEventListener('click', (e) => { e.currentTarget.href = 'https://chatgpt.com/?q=' + encodeURIComponent(prompt()); });
@@ -591,7 +635,37 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
   const noteList = $('.notes', plate);
   const notes = $$('li', noteList);
   const lead = $('.lead', plate);
+  const example = plate.closest('.example');
+  const pre = $('pre', plate);
+  const NOTES_MIN = 220;
+  const longestLine = Math.max(...pre.textContent.split('\n').map((l) => l.length));
+  const charWidth = () => {
+    const probe = document.createElement('span');
+    probe.style.position = 'absolute';
+    probe.textContent = '0'.repeat(50);
+    pre.append(probe);
+    const w = probe.getBoundingClientRect().width / 50;
+    probe.remove();
+    return w;
+  };
+  const codeEdges = () => {
+    const stacked = example.classList.contains('stack');
+    pre.classList.toggle('more-left', stacked && pre.scrollLeft > 2);
+    pre.classList.toggle('more-right', stacked && pre.scrollLeft < pre.scrollWidth - pre.clientWidth - 2);
+  };
+  pre.addEventListener('scroll', codeEdges, { passive: true });
+  // Screen readers don't get the leaders, so each note says which line of the code it is about.
+  notes.forEach((li, i) => {
+    const range = document.createRange();
+    range.setStart(pre, 0);
+    range.setEndBefore($(`.hl[data-n="${i + 1}"]`, plate));
+    $('b', li).insertAdjacentHTML('afterbegin', `<span class="vh">Line ${range.toString().split('\n').length}: </span>`);
+  });
   const layoutPlate = () => {
+    // The code's width comes from its longest line, so the choice is the same whichever way the plate is laid out.
+    const codeWidth = longestLine * charWidth() + 2 * parseFloat(getComputedStyle(pre).paddingLeft);
+    example.classList.toggle('stack', example.clientWidth - codeWidth < NOTES_MIN);
+    codeEdges();
     if (getComputedStyle(plate).getPropertyValue('--side').trim() !== '1') {
       notes.forEach((li) => { li.style.top = ''; });
       noteList.style.minHeight = '';
@@ -621,20 +695,25 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
   new ResizeObserver(layoutPlate).observe(plate);
   document.fonts.ready.then(layoutPlate);
 
+  const pageTitle = $('h1').textContent.trim();
   const thanks = $('.thanks');
   const replies = {
-    yes: 'Thanks. Glad it did its job.',
-    partly: 'Thanks. What was missing? ',
-    no: 'Sorry about that. What were you looking for? ',
+    yes: { text: 'Thanks. Glad it did its job.' },
+    partly: { text: 'Thanks. What was missing? ', ask: 'What was missing:' },
+    no: { text: 'Sorry about that. What were you looking for? ', ask: 'What were you looking for:' },
   };
+  // A second press on the pressed choice takes the answer back.
   $$('[data-feedback]').forEach((b) => b.addEventListener('click', () => {
-    $$('[data-feedback]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
-    const v = b.dataset.feedback;
-    thanks.textContent = replies[v];
-    if (v !== 'yes') {
+    const undo = b.getAttribute('aria-pressed') === 'true';
+    $$('[data-feedback]').forEach((o) => o.setAttribute('aria-pressed', String(!undo && o === b)));
+    thanks.textContent = '';
+    if (undo) return;
+    const reply = replies[b.dataset.feedback];
+    thanks.textContent = reply.text;
+    if (reply.ask) {
       const a = document.createElement('a');
-      const body = encodeURIComponent(`Page: Dependencies\nVerdict: ${v}\n\nWhat was missing:\n`);
-      a.href = `https://github.com/${DOCS_REPO}/issues/new?title=${encodeURIComponent('Docs feedback: Dependencies')}&body=${body}`;
+      const body = encodeURIComponent(`Page: ${pageTitle}\nVerdict: ${b.dataset.feedback}\n\n${reply.ask}\n`);
+      a.href = `https://github.com/${DOCS_REPO}/issues/new?title=${encodeURIComponent(`Docs feedback: ${pageTitle}`)}&body=${body}`;
       a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Tell me on GitHub';
       thanks.append(a);
     }

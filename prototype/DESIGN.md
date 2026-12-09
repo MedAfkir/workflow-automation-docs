@@ -22,6 +22,12 @@ typography:
     fontWeight: 700
     lineHeight: 1.05
     letterSpacing: "-0.025em"
+  display-compact:
+    fontFamily: "Source Serif 4, Georgia, serif"
+    fontSize: "38px"
+    fontWeight: 700
+    lineHeight: 1.05
+    letterSpacing: "-0.025em"
   headline:
     fontFamily: "Source Serif 4, Georgia, serif"
     fontSize: "26px"
@@ -43,6 +49,16 @@ typography:
     fontSize: "17px"
     fontWeight: 400
     lineHeight: 1.7
+  panel-title:
+    fontFamily: "Source Serif 4, Georgia, serif"
+    fontSize: "16px"
+    fontWeight: 700
+    lineHeight: 1.4
+  cell:
+    fontFamily: "Source Serif 4, Georgia, serif"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: 1.5
   note:
     fontFamily: "Source Serif 4, Georgia, serif"
     fontSize: "15px"
@@ -79,6 +95,7 @@ typography:
     fontWeight: 400
     lineHeight: 1
 rounded:
+  focus: "4px"
   inline: "5px"
   sm: "8px"
   md: "10px"
@@ -172,6 +189,11 @@ components:
     textColor: "{colors.fg}"
     rounded: "{rounded.md}"
     padding: "10px 16px"
+  section-link:
+    backgroundColor: "transparent"
+    textColor: "{colors.fg-mute}"
+    rounded: "{rounded.sm}"
+    size: "28px"
 ---
 
 # Design System: workflow-manual
@@ -237,14 +259,16 @@ The search dialog's backdrop is a fixed `oklch(0.2 0.01 195 / .55)` in both them
 ### Hierarchy
 - **Display** (700, 48px, 1.05, -0.025em, balanced wrap): the chapter title, once per page, sharing its line with the page actions. 38px under 900px.
 - **Headline** (700, 26px, 1.25, -0.015em): section heads in the article; each is an entry in the rail. 56px above, 12px below.
-- **Lede** (400, 20px, 1.55, `fg`): the opening paragraph, which states the rule. 19px under 900px.
+- **Lede** (400, 20px, 1.55, `fg`): the opening paragraph, which states the rule. Capped at 30.6em (612px, the body's 36em at 17px), so the lede and the paragraph under it share a right edge. 19px under 900px.
 - **Title** (700, 19px, 1.3): chapter names in the Previous / Next row.
-- **Body** (400, 17px, 1.7, `fg-dim`): prose, capped at 36em, 20px between paragraphs. Table cells step down to 16px / 1.5; a note paragraph is italic.
+- **Body** (400, 17px, 1.7, `fg-dim`): prose, capped at 36em, 20px between paragraphs. A note paragraph (`.prose .note`, an aside) is italic and capped at 32em (544px, about 75 characters), since italic packs more letters into a line. Prose paragraphs, the plate's notes and the feedback reply wrap with `text-wrap: pretty`, so none ends on a lone word.
+- **Panel title** (700, 16px, 1.4, `fg`): the MCP panel's heading and the feedback question.
+- **Cell** (400, 16px, 1.5, `fg-dim`): table cells.
 - **Note** (400, 15px, 1.5): the plate's notes (their heading 700 at 15px / 22px), the toast, search results, the feedback reply.
 - **UI** (400, 14.5px, 1.4): sidebar chapter links, buttons, feedback choices, metadata, table column heads (700).
 - **Group title** (700, 15px, 1.5, `fg`): sidebar part names, so they sit a step above their 14.5px chapters; the "On this page" heading takes the same weight and line at 13.5px. Sentence case, never uppercase.
 - **Small** (400, 13.5px, 1.4): menu item descriptions, the result's chapter name, the search footer and the "On this page" entries (on a 1.45 line; 15px in the strip's open panel).
-- **Code** (JetBrains Mono, 13px on a 22px line): the plate's YAML; 12.5px under 900px. File names in the plate bar, the MCP command and code inside a note heading are 12.5px (500 in a note heading). Inline code is 0.84em on a `raised` chip; the "You write" table column is 14px mono.
+- **Code** (JetBrains Mono, 13px on a 22px line): the plate's YAML; 12.5px under 900px. File names in the plate bar, the MCP command and code inside a note heading are 12.5px (500 in a note heading). Inline code is 0.84em on a `raised` chip, in prose and in table cells alike.
 - **Key** (JetBrains Mono, 11px): `kbd` keys (/, Esc, Up, Down, Enter).
 
 The 24px number chips use the reading font at 13px / 700 with tabular figures (11px in the stacked plate's inline chips).
@@ -254,7 +278,7 @@ The 24px number chips use the reading font at 13px / 700 with tabular figures (1
 
 **The Mono Is For Machines Rule.** Mono is used for code, property names, file names, commands and keys, and for nothing else: not navigation, not labels, not buttons.
 
-**The Reading Measure Rule.** Paragraphs stop at 36em inside a 720px column; the lede shares the cap.
+**The Reading Measure Rule.** Paragraphs stop at 36em (612px at 17px) inside a 720px column; the lede stops at the same 612px (30.6em at 20px), and an italic note at 32em.
 
 ## Layout
 
@@ -267,8 +291,9 @@ The plate breaks out of the column: it is up to 820px wide (`min(820px, 100cqi +
 Responsive behavior:
 - **Under 1240px** the rail column drops. "On this page" becomes a sticky strip under the masthead on the ground color, full-bleed across the content column with a bottom hairline; its 46px row (the label "On this page" at 15px / 400 in `fg-mute`, a 2px by 18px `accent` segment, the current section name at 15px / 700, chevron) says what it is without opening it aligns to the 720px article, and opening it shows the same list under a hairline, at 15px with 7px vertical padding per entry. Scroll padding grows from masthead + 24px to masthead + 72px.
 - **Under 900px** the grid is one column. The sidebar becomes a drawer (`min(320px, 86vw)`, sliding from the left under the masthead over a scrim, its chapters ending above a bottom bar), opened by a menu button left of the mark, whose icon becomes a close icon while the drawer is open. On touch screens its chapter rows grow to 44px (12px vertical padding); with a mouse they stay 32px. While it is open the page behind does not scroll (`overflow:hidden` on the root, keeping the scrollbar gutter so nothing shifts) and scrolling inside the drawer never carries on to the page. Opening it focuses the current chapter and makes everything behind it inert except the menu button and the scrim, so Tab and Shift+Tab cycle through the menu button, the drawer's chapters and its bottom bar; Escape closes it from anywhere (unless the search dialog is open) and returns focus to the menu button, as does a tap on the scrim; opening search with `/` closes it first; widening the window past 900px closes it without moving focus. The masthead keeps only the menu button, the mark and search, which collapses to an icon button; both buttons keep their 34px look but take a 44px tap (a `::before` reaching 5px past them). The theme switch and the GitHub link move to the drawer's bottom bar: as tall as the masthead, `bg` with a top hairline, sliding with the drawer, holding two labelled 44px items ("Dark theme" or "Light theme" with the moon or sun, and "GitHub"), 14.5px `fg-dim`, their icons on the 24px line of the part titles. Hover grounds on icon buttons and bar items apply only on devices that can hover, so a tapped button never looks pressed. Content padding becomes 36px 20px 72px, the title 38px, the pager one column, menus anchor left at up to 400px, and the plate spans the full column.
-- **When the plate is narrower than 780px** (a container query on the plate itself) the notes stack under the code behind a dashed top divider, the leaders disappear, and each annotated line gets an inline 18px teal number chip after it. The code scrolls sideways rather than wrapping.
+- **When the notes would get less than 220px** (`NOTES_MIN`) beside an example's code, the example takes the `.stack` class and its notes go under the code behind a dashed top divider, the leaders disappear, and each annotated line gets an inline 18px teal number chip after it. The script measures each example on its own: the code's width is its longest line's character count times the mono character width plus the pre's side padding, so the decision is the same whichever layout the example is in, and a short example keeps its notes beside it on a narrower column than a long one. The stacked code scrolls sideways rather than wrapping, and the edge it runs past fades over 40px (a `mask-image`, set by `more-left` / `more-right` as it scrolls), like the sidebar's edges.
 - **Under 420px** the feedback choices tighten their padding.
+- **On touch screens** (`pointer: coarse`) the content's controls take a 44px tap without changing their look: a `::before` hit area on buttons and feedback choices (4px above and below), the example's and the MCP command's icon buttons (5px around), the MCP close button (7px around) and section links (8px around), and 10px of vertical padding, cancelled by a negative margin, on the metadata links.
 
 Spacing runs on 4 / 8 / 12 / 16 / 20 / 24 inside components, with 56px before a section head and 64px article gutters.
 
@@ -285,7 +310,7 @@ The one `box-shadow` in the build is not elevation: the selected search result c
 
 ## Shapes
 
-Soft, consistent corners on a small scale: 5px for inline chips (`kbd`, inline code), 8px for anything that sits inside something else (search results, the GitHub link, icon buttons, menu items, the command field), 10px for standalone controls (buttons, the search trigger, feedback choices, the toast), 12px for containers (the plate, menus, the MCP panel), 14px for the search dialog. A split button joins two 10px buttons with square inner corners. Circles are reserved for meaning: the plate's number chips (24px), the leader dots (2.5px radius), and the three nodes of the mark.
+Soft, consistent corners on a small scale: 4px for the focus ring, 5px for inline chips (`kbd`, inline code), 8px for anything that sits inside something else (search results, the GitHub link, icon buttons, menu items, the command field), 10px for standalone controls (buttons, the search trigger, feedback choices, the toast), 12px for containers (the plate, menus, the MCP panel), 14px for the search dialog. A split button joins two 10px buttons with square inner corners. Circles are reserved for meaning: the plate's number chips (24px), the leader dots (2.5px radius), and the three nodes of the mark.
 
 Borders are 1px hairlines. The plate's divider between code and notes is dashed (`line-strong`), as is the stacked plate's divider between code and notes. Leaders are 1px teal lines, straight when the note sits level with its line and bent by a single 28px diagonal into the chip when the note was pushed down.
 
@@ -300,16 +325,17 @@ Quiet, hairline, never teal.
 - **Hover / open:** `hover` ground, `fg` label, `line-strong` border; a menu toggle keeps the hover look while its menu is open.
 - **Split:** Copy page and its chevron share one border, the chevron button padded 10px.
 - **Icon button:** 34px square, 8px corners, no border, `fg-dim` icon, `hover` ground on hover (on hover-capable devices only). Used for the theme toggle, the drawer toggle, the plate's copy and the MCP copy.
+- **Copy buttons** (`[data-copy-target]`): the toast names what was copied, taken from the button's label ("morning-issues.yaml copied", "Command copied"), and the button's copy icon turns into a check for 1.6s.
 
 ### Feedback choices
-"Was this page helpful?" (16px / 700) followed by Yes, Partly and No, each with a face icon (smile, meh, frown) at 18px. Same shape as a button with 14px / 11px padding. Pressed: `selected` ground, `accent-dim` border, `accent` label and icon; exactly one is pressed at a time (`aria-pressed`). A reply line appears under them; Partly and No add a link to report what was missing.
+"Was this page helpful?" (16px / 700) followed by Yes, Partly and No, each with a face icon (smile, meh, frown) at 18px. Same shape as a button with 14px / 11px padding. Pressed: `selected` ground, `accent-dim` border, `accent` label and icon; at most one is pressed at a time (`aria-pressed`), and a second press on the pressed choice takes the answer back. The reply line under them (15px `fg-dim`, announced politely) has its line reserved (`min-height: 1.5em`), so answering moves nothing below it on wide screens. Partly and No ask a question in the reply ("What was missing?", "What were you looking for?") and add a "Tell me on GitHub" link: a new issue titled with the page title from the h1, whose body names the page and the verdict and asks the same question.
 
 ### Search
 - **Trigger:** a 38px field-shaped button on `surface` with a hairline and 10px corners, a search icon, "Search the manual" in `fg-mute` and a `/` key. `line-strong` border on hover. Also opened with `/` or Ctrl/Cmd+K.
 - **Dialog:** 600px max, 12vh from the top, `surface`, `line-strong` border, 14px corners. A 44px input at 17px, up to 8 results (title left, chapter in `fg-mute` right, 8px corners, `hover` on hover, `selected` plus the inset `accent-dim` ring when selected), and a footer naming the keys. Arrow keys move the selection, Enter opens it.
 
 ### Page menu and MCP panel
-Anchored under the page actions, 6px below, right-aligned (left-aligned under 900px). The menu is 324px with 6px padding: rows of a 16px icon, a 15px / 700 label, an optional external-link mark and a 13.5px `fg-mute` description (pretty wrap, so no word is left alone on a line), separated into groups by hairlines; arrow keys move between items, Escape returns focus to the toggle. The MCP panel is 400px with 18px padding, a 16px heading, `fg-dim` copy and a mono command field on `bg` with a copy icon button.
+Anchored under the page actions, 6px below, right-aligned (left-aligned under 900px). The menu is 324px with 6px padding: rows of a 16px icon, a 15px / 700 label, an optional external-link mark and a 13.5px `fg-mute` description (pretty wrap, so no word is left alone on a line), separated into groups by hairlines; arrow keys move between items, Escape returns focus to the toggle. The MCP panel is 400px with 18px padding, a 16px heading, `fg-dim` copy and a mono command field on `bg` with a copy icon button. The command wraps (`white-space: pre-wrap; overflow-wrap: anywhere`), so its end is visible before it is copied.
 
 ### Navigation
 - **Chapter sidebar:** four parts, each a sentence-case group title (15px / 700, `fg`, 6px above its list) over a list of chapter links, in the same language as "On this page": each part's list is indented 10px and hangs on a 1px `line-strong` left hairline, so the hairline sits on the part title's left edge (24px, the brand mark's edge) and the chapter names start at 38px. Links are 14.5px / 1.4 in `fg-dim` with 6px 10px 6px 13px padding for 32px rows, no corners and no ground. Hover: `fg` text only. Current: `fg` at 700, its stretch of the hairline turned into a 2px `accent` segment (left padding 12px so the text does not move), `aria-current="page"`. Parts sit 26px apart, and the sidebar has 28px of padding at the top and 16px at the bottom. The sidebar scrolls on its own, never the page: when the current chapter would load outside it (or under a fade), it is scrolled a third of the way down, on load and when the phone drawer opens; its scroll position is kept for the tab in sessionStorage between pages. Where chapters are hidden above or below, that edge fades into `bg` (40px at the top, 48px at the bottom, sticky inside the scroller): transparent at its inner end and solid over its outer 30%, so a row at the edge reads as cut off, not greyed out like a read section. When an edge falls in the gap between two parts, its fade would lie over nothing, so it stretches (up to 104px, easing over 150ms) until the row before the gap sits at its half-drawn middle; nothing scrolls on its own to make the cue, and the fade never stretches over the current chapter. `scroll-padding` follows the fades, so a focused link stays clear of them.
@@ -318,13 +344,16 @@ Anchored under the page actions, 6px below, right-aligned (left-aligned under 90
 - **Masthead:** `bg` with a bottom hairline. GitHub link is an `fg-dim` icon plus repository name with an 8px-cornered hover. Under 900px the theme switch and GitHub link live in the drawer's bottom bar instead.
 
 ### Tables
-Full width, collapsed, no outer border. Column heads 14.5px / 700 over a `line-strong` rule; rows separated by `line`. The first column is mono at 14px in `fg` (42% wide on desktop, no wrap on phones); an empty-case cell is italic reading font in `fg-mute`.
+Full width, collapsed, no outer border. Column heads 14.5px / 700 over a `line-strong` rule; rows separated by `line`; cells 16px / 1.5 in `fg-dim`. The first column is in `fg` (42% wide on desktop, no wrap on phones) and in the reading font like the rest; code in any cell is the prose chip (`<code>`), and an empty-case cell (`td.none`) is italic in `fg-mute`.
+
+### Section links
+Each section head (`.prose h2[id]`) carries a link to itself after its text: the link icon at 18px in a 28px box with 8px corners, `fg-mute`, 6px after the heading. It is hidden until the heading is hovered or the link focused, and always shown on devices without hover; on hover-capable devices it takes the `hover` ground and `fg`. Following it moves to the section and also copies the section's address, with the toast "Link to this section copied".
 
 ### Toast
-A one-line confirmation after a copy or a share, bottom-center 24px from the edge: `surface`, `line-strong` border, 10px corners, 15px text. It fades in and rises 8px, and leaves after 2.2s.
+A one-line confirmation after a copy or a share that names what happened ("Page copied as Markdown", "Link to this section copied", "morning-issues.yaml copied"), bottom-center 24px from the edge: `surface`, `line-strong` border, 10px corners, 15px text. It sizes to its message (`width: max-content`, at most `100vw - 32px`), so a confirmation stays on one line on a phone. It fades in and rises 8px, and leaves after 2.2s.
 
 ### The annotated plate (signature)
-A figure on `surface` with a hairline and 12px corners. Its bar (42px, hairline below) names the file in 12.5px mono `fg-dim` and carries an icon button that copies the YAML. Below it, a two-column grid: the code (13px / 22px mono, 18px 20px 22px padding, keys `fg-mute`, values `fg`) and, behind a dashed `line-strong` divider, the notes. Each note is a 24px teal number chip and a 15px / 700 heading (code in it at 12.5px mono on a `raised` chip) over a 15px `fg-dim` sentence. A script places each note level with the line it explains and pushes it down past the note above with an 18px gap; a 1px teal leader starts at a 2.5px dot 10px after the line's end and runs to the chip, bending once with a 28px diagonal when the note was pushed down. It re-measures on resize and once the fonts load. Under 780px of plate width it stacks (see Layout).
+A figure on `surface` with a hairline and 12px corners. Its bar (42px, hairline below) names the file in 12.5px mono `fg-dim` and carries an icon button that copies the YAML. Below it, a two-column grid: the code (13px / 22px mono, 18px 20px 22px padding, keys `fg-mute`, values `fg`) and, behind a dashed `line-strong` divider, the notes. Each note is a 24px teal number chip and a 15px / 700 heading (code in it at 12.5px mono on a `raised` chip, which wraps with its chip cloned on each line, `box-decoration-break: clone`, instead of running out of the plate) over a 15px `fg-dim` sentence. Each heading starts with a visually hidden "Line N: ", so a screen reader, which gets no leaders, knows which line the note is about. A script places each note level with the line it explains and pushes it down past the note above with an 18px gap; a 1px teal leader starts at a 2.5px dot 10px after the line's end and runs to the chip, bending once with a 28px diagonal when the note was pushed down. It re-measures on resize and once the fonts load. When the notes would get less than 220px beside the code, the example stacks (see Layout); the stacked rules are `.stack …` selectors on the example.
 
 ### Focus
 Every focusable element shows a 2px `accent` outline at a 2px offset with 4px corners; inside the page menu (on a `hover` ground), the results list, the sidebar's chapter links and the "On this page" entries the outline is inset (-2px), so on the two hairline lists the ring's left side sits on the line instead of running beside it. A skip link ("Skip to the chapter") appears top-left on focus.
@@ -340,7 +369,7 @@ The theme is set before first paint from the stored choice (`localStorage.theme`
 ### Do:
 - **Do** ship every page in both themes from the paired tokens, with the masthead toggle and the stored-or-system default.
 - **Do** keep the palette close to the web app's (hue-195 tinted neutrals, one teal) while keeping the manual's own look: reading type, soft corners, sentence case.
-- **Do** set an annotated example side by side: YAML on the left, numbered notes on the right, joined by teal leaders, stacking with inline number chips when the plate is narrower than 780px.
+- **Do** set an annotated example side by side: YAML on the left, numbered notes on the right, joined by teal leaders, stacking with inline number chips only when the notes would get less than 220px beside that example's measured code.
 - **Do** give the feedback choices their face icons (smile, meh, frown) beside Yes, Partly and No.
 - **Do** set every word of chrome and prose in Source Serif 4, in sentence case, and keep prose at 17px / 1.7 within 36em.
 - **Do** put code, property names, file names, commands and keys in JetBrains Mono, and highlight YAML with the neutral steps only.
@@ -353,7 +382,7 @@ The theme is set before first paint from the stored choice (`localStorage.theme`
 ### Don't:
 - **Don't** copy the app's instrument look: no 11px uppercase mono labels, no letter-spaced region names, no dark-only page.
 - **Don't** build the stock docs theme: white page, blue links, anonymous sidebar, card-boxed Previous / Next.
-- **Don't** set the annotated example as one block with the notes below it on a wide screen; stacking is for plates under 780px.
+- **Don't** set the annotated example as one block with the notes below it while the notes would still get 220px beside the code; stack an example from its own measured code, never from a fixed viewport or container width.
 - **Don't** add a drop shadow, blur or glow to any surface.
 - **Don't** introduce a second hue, including in syntax highlighting.
 - **Don't** set prose, navigation, labels or buttons in mono, code in the serif, or any chrome in a sans.
