@@ -116,7 +116,7 @@ kbd{font-family:var(--mono);font-size:11px;line-height:1;padding:3px 6px;border:
 h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
 .actions{position:relative;display:flex;gap:8px}
 .btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg-dim);font-size:14.5px;line-height:1;transition:background-color .15s,color .15s,border-color .15s}
-.btn:hover{background:var(--hover);color:var(--fg);border-color:var(--line-strong)}
+@media (hover:hover){.btn:hover{background:var(--hover);color:var(--fg);border-color:var(--line-strong)}}
 .split{display:inline-flex}
 .split .btn:first-child{border-radius:10px 0 0 10px}
 .split .btn:last-child{border-radius:0 10px 10px 0;border-left:0;padding:0 10px}
@@ -139,9 +139,9 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 .mcp p.after{margin:12px 0 0}
 .cmd{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-family:var(--mono);font-size:12.5px;line-height:1.5}
 /* the command wraps, so you see all of it before you copy it */
-.cmd code{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmd code{font-family:inherit;flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .mcp .close{position:absolute;top:10px;right:10px;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;color:var(--fg-mute)}
-.mcp .close:hover{background:var(--hover);color:var(--fg)}
+@media (hover:hover){.mcp .close:hover{background:var(--hover);color:var(--fg)}}
 
 .prose p{max-width:36em;margin:0 0 20px;color:var(--fg-dim)}
 /* no paragraph or note ends on a lone word */
@@ -151,13 +151,18 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 .prose h2{margin:56px 0 12px;font-size:26px;line-height:1.25;font-weight:700;letter-spacing:-.015em;color:var(--fg)}
 .prose h3{margin:40px 0 8px;font-size:20px;line-height:1.35;font-weight:700;letter-spacing:-.01em;color:var(--fg);text-wrap:balance}
 .prose h2+h3{margin-top:20px}
-.prose :is(h2,h3) .anchor{display:inline-grid;place-items:center;width:28px;height:28px;margin-left:6px;vertical-align:-2px;border-radius:8px;color:var(--fg-mute);opacity:0;transition:opacity .15s,color .15s,background-color .15s}
-.prose :is(h2,h3) .anchor .i{width:18px;height:18px}
-.prose h3 .anchor{width:26px;height:26px;margin-left:4px;vertical-align:-3px}
-.prose :is(h2,h3):hover .anchor,.prose :is(h2,h3) .anchor:focus-visible{opacity:1}
-@media (hover:hover){.prose :is(h2,h3) .anchor:hover{background:var(--hover);color:var(--fg)}}
+/* the script sets each heading and its link side by side in a wrapper that carries the heading's type and spacing */
+.section-head{margin:56px 0 12px;font-size:26px;line-height:1.25;font-weight:700;letter-spacing:-.015em;color:var(--fg)}
+.section-head.h3{margin:40px 0 8px;font-size:20px;line-height:1.35;letter-spacing:-.01em;text-wrap:balance}
+.section-head:not(.h3)+.section-head.h3{margin-top:20px}
+.prose .section-head>:is(h2,h3){display:inline;margin:0;font:inherit;letter-spacing:inherit}
+.section-head .anchor{display:inline-grid;place-items:center;width:28px;height:28px;margin-left:6px;vertical-align:-2px;border-radius:8px;color:var(--fg-mute);opacity:0;transition:opacity .15s,color .15s,background-color .15s}
+.section-head .anchor .i{width:18px;height:18px}
+.section-head.h3 .anchor{width:26px;height:26px;margin-left:4px;vertical-align:-3px}
+.section-head:hover .anchor,.section-head .anchor:focus-visible{opacity:1}
+@media (hover:hover){.section-head .anchor:hover{background:var(--hover);color:var(--fg)}}
 /* without hover, the link stays in view */
-@media (hover:none){.prose :is(h2,h3) .anchor{opacity:1}}
+@media (hover:none){.section-head .anchor{opacity:1}}
 /* long code (a URL, a full type name) breaks anywhere rather than push the page sideways, and each piece keeps its chip */
 .prose code{font-family:var(--mono);font-size:.84em;padding:2px 5px;border-radius:5px;background:var(--raised);color:var(--fg);overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .prose pre code{font:inherit;padding:0;border-radius:0;background:none;color:inherit}
@@ -232,7 +237,7 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 .choices{display:flex;gap:8px}
 .choice{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg-dim);font-size:14.5px;transition:background-color .15s,color .15s,border-color .15s}
 .choice .i{width:18px;height:18px}
-.choice:hover{background:var(--hover);color:var(--fg)}
+@media (hover:hover){.choice:hover{background:var(--hover);color:var(--fg)}}
 .choice[aria-pressed="true"]{background:var(--selected);border-color:var(--accent-dim);color:var(--accent)}
 /* the reply's line is reserved, so answering moves nothing below it */
 .thanks{flex-basis:100%;min-height:1.5em;margin:0;font-size:15px;line-height:1.5;color:var(--fg-dim)}
@@ -350,11 +355,11 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 }
 /* the content's controls take a 44px tap on touch screens without changing their look */
 @media (pointer:coarse){
-  .btn,.choice,.example-bar .icon-btn,.cmd .icon-btn,.prose :is(h2,h3) .anchor{position:relative}
+  .btn,.choice,.example-bar .icon-btn,.cmd .icon-btn,.section-head .anchor{position:relative}
   .btn::before,.choice::before{content:"";position:absolute;inset:-4px 0}
   .example-bar .icon-btn::before,.cmd .icon-btn::before{content:"";position:absolute;inset:-5px}
   .mcp .close::before{content:"";position:absolute;inset:-7px}
-  .prose :is(h2,h3) .anchor::before{content:"";position:absolute;inset:-8px}
+  .section-head .anchor::before{content:"";position:absolute;inset:-8px}
   .meta a{padding:10px 0;margin:-10px 0}
 }
 /* drawer rows big enough for a thumb, on touch screens only */
@@ -666,15 +671,19 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
     }));
   });
 
-  // Each section heading carries a link to itself; following it also copies the address.
+  // Each section heading gets a link to itself, beside it rather than inside it, so the heading's name stays its text;
+  // following the link also copies the address.
   $$('.prose :is(h2,h3)[id]').forEach((h) => {
+    const head = document.createElement('div');
+    head.className = `section-head ${h.localName}`;
     const a = document.createElement('a');
     a.className = 'anchor';
     a.href = `#${h.id}`;
-    a.setAttribute('aria-label', 'Copy a link to this section');
+    a.setAttribute('aria-label', `Copy a link to “${h.textContent.trim()}”`);
     a.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-link"/></svg>';
     a.addEventListener('click', () => copy(new URL(`#${h.id}`, location.href).href, 'Link to this section copied'));
-    h.append(a);
+    h.before(head);
+    head.append(h, a);
   });
 
   const prompt = () => `Read ${mdUrl()} so I can ask you questions about it.`;
@@ -701,7 +710,16 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
   menu.addEventListener('click', (e) => { if (e.target.closest('a')) closeMenu(false); });
   $('[data-mcp-open]').addEventListener('click', () => { closeMenu(false); mcp.hidden = false; $('[data-copy-target]', mcp).focus(); });
   $('[data-mcp-close]').addEventListener('click', () => { mcp.hidden = true; toggle.focus(); });
-  mcp.addEventListener('keydown', (e) => { if (e.key === 'Escape') { mcp.hidden = true; toggle.focus(); } });
+  // The panel goes away once focus moves elsewhere on the page (not when the window loses focus, so a copy-and-switch keeps it).
+  $('.actions').addEventListener('focusout', (e) => {
+    if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) { mcp.hidden = true; if (!menu.hidden) closeMenu(false); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || mcp.hidden) return;
+    const inside = mcp.contains(document.activeElement);
+    mcp.hidden = true;
+    if (inside || document.activeElement === document.body) toggle.focus();
+  });
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.actions')) { if (!menu.hidden) closeMenu(false); mcp.hidden = true; }
   });
