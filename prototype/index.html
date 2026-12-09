@@ -9,6 +9,7 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f8f8">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0f0f">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/markdown" href="dependencies.md" title="This page as Markdown">
 <script>
 (() => {
   let saved = null;
@@ -70,6 +71,8 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .search-open{display:flex;align-items:center;gap:10px;width:min(440px,100%);height:38px;margin-left:56px;padding:0 8px 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg-mute);font-size:15px;text-align:left;transition:border-color .15s,background-color .15s}
 .search-open:hover{border-color:var(--line-strong)}
 .search-open .grow{flex:1}
+/* code is read and typed by hand: --, -> and != show their real characters, never a ligature */
+pre,code,kbd,.example-bar{font-variant-ligatures:none}
 kbd{font-family:var(--mono);font-size:11px;line-height:1;padding:3px 6px;border:1px solid var(--line);border-radius:5px;color:var(--fg-dim);background:var(--bg)}
 .tools{display:flex;align-items:center;gap:4px;margin-right:16px}
 .repo{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--fg-dim);font-size:14px;text-decoration:none;transition:background-color .15s,color .15s}
@@ -152,6 +155,7 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 @media (hover:none){.prose h2 .anchor{opacity:1}}
 /* long code (a URL, a full type name) breaks anywhere rather than push the page sideways, and each piece keeps its chip */
 .prose code{font-family:var(--mono);font-size:.84em;padding:2px 5px;border-radius:5px;background:var(--raised);color:var(--fg);overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.prose pre code{font:inherit;padding:0;border-radius:0;background:none;color:inherit}
 /* italic packs more letters into a line, so a note gets a shorter measure (about 75 characters) */
 .prose .note{max-width:32em;font-style:italic;color:var(--fg-dim)}
 .table{width:100%;margin:20px 0 22px;border-collapse:collapse}
@@ -177,6 +181,9 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 .notes p{grid-column:2;margin:0;font-size:15px;line-height:1.5;color:var(--fg-dim)}
 .lead{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:var(--accent);stroke:var(--accent);stroke-width:1}
 .lead path{fill:none}
+/* an example without notes is the plain code block (a command, a file): its code scrolls inside the frame */
+.plate:not(:has(.notes)){display:block}
+.plate:not(:has(.notes)) pre{overflow-x:auto;scrollbar-width:thin}
 /* the notes stand beside the code while they keep 220px; narrower, they go under it (the script measures each example's code) */
 .stack .plate{--side:0;display:block}
 .stack .plate pre{overflow-x:auto;padding-right:20px;scrollbar-width:thin}
@@ -185,9 +192,9 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 .stack .notes li{position:static;padding:0}
 .stack .lead{display:none}
 /* code that runs past the edge fades there, like the sidebar's edges */
-.stack .plate pre.more-right{mask-image:linear-gradient(to left,transparent,var(--fg) 40px)}
-.stack .plate pre.more-left{mask-image:linear-gradient(to right,transparent,var(--fg) 40px)}
-.stack .plate pre.more-left.more-right{mask-image:linear-gradient(to right,transparent,var(--fg) 40px calc(100% - 40px),transparent)}
+.plate pre.more-right{mask-image:linear-gradient(to left,transparent,var(--fg) 40px)}
+.plate pre.more-left{mask-image:linear-gradient(to right,transparent,var(--fg) 40px)}
+.plate pre.more-left.more-right{mask-image:linear-gradient(to right,transparent,var(--fg) 40px calc(100% - 40px),transparent)}
 
 /* article end */
 .feedback{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:72px 0 0;padding:22px 0 0;border-top:1px solid var(--line)}
@@ -417,7 +424,7 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
           </div>
           <button class="btn" type="button" data-share><svg class="i"><use href="#i-share"/></svg>Share</button>
           <div class="menu" id="page-menu" role="menu" aria-label="Use this page" hidden>
-            <a role="menuitem" href="dependencies.md" target="_blank" rel="noopener"><svg class="i"><use href="#i-file"/></svg><strong>View as Markdown</strong><span></span><small>The plain source of this page</small></a>
+            <a role="menuitem" data-md-link target="_blank" rel="noopener"><svg class="i"><use href="#i-file"/></svg><strong>View as Markdown</strong><span></span><small>The plain source of this page</small></a>
             <hr>
             <a role="menuitem" data-ai="chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg><strong>Open in ChatGPT</strong><svg class="i ext"><use href="#i-ext"/></svg><small>Ask questions with this page loaded</small></a>
             <a role="menuitem" data-ai="claude" href="https://claude.ai/new" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg><strong>Open in Claude</strong><svg class="i ext"><use href="#i-ext"/></svg><small>Ask questions with this page loaded</small></a>
@@ -439,9 +446,9 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
         <p>That's fine until two things don't need each other. In the morning-issues workflow, checking GitHub's status page has nothing to do with fetching the issues, so there's no reason to make one wait for the other.</p>
 
         <figure class="example">
-          <figcaption class="example-bar"><span>morning-issues.yaml</span><button class="icon-btn" type="button" aria-label="Copy morning-issues.yaml" data-copy-target="yaml"><svg class="i"><use href="#i-copy"/></svg></button></figcaption>
+          <figcaption class="example-bar"><span>morning-issues.yaml</span><button class="icon-btn" type="button" aria-label="Copy morning-issues.yaml" data-copy-code><svg class="i"><use href="#i-copy"/></svg></button></figcaption>
           <div class="plate">
-<pre id="yaml"><span class="k">namespace:</span> demo
+<pre><span class="k">namespace:</span> demo
 <span class="k">key:</span> morning-issues
 <span class="k">tasks:</span>
   <span class="hl" data-n="1">- <span class="k">id:</span> fetch</span>
@@ -533,9 +540,11 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 <script>
 (() => {
   const DOCS_REPO = 'MedAfkir/workflow-automation-docs';
-  const SOURCE_PATH = 'prototype/dependencies.md';
+  const DOCS_DIR = 'prototype/';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // The page names its Markdown source once, in the head; every link and copy below is derived from it.
+  const SOURCE = $('link[rel=alternate][type="text/markdown"]').getAttribute('href');
   const toastEl = $('.toast');
   let toastTimer;
   const toast = (msg) => {
@@ -548,7 +557,7 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
     try { await navigator.clipboard.writeText(text); toast(msg); return true; }
     catch { toast('Copy failed: select the text and copy it by hand'); return false; }
   };
-  const mdUrl = () => new URL('dependencies.md', location.href).href;
+  const mdUrl = () => new URL(SOURCE, location.href).href;
 
   const root = document.documentElement;
   const themeBtns = $$('[data-theme-toggle]');
@@ -570,20 +579,22 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
   });
   showTheme();
 
-  $('[data-edit]').href = `https://github.com/${DOCS_REPO}/edit/develop/${SOURCE_PATH}`;
+  $('[data-edit]').href = `https://github.com/${DOCS_REPO}/edit/develop/${DOCS_DIR}${SOURCE}`;
+  $('[data-md-link]').href = mdUrl();
 
   let mdCache;
   $('[data-copy-page]').addEventListener('click', async () => {
     try {
-      mdCache ??= await (await fetch('dependencies.md')).text();
+      mdCache ??= await (await fetch(mdUrl())).text();
       copy(mdCache, 'Page copied as Markdown');
     } catch { copy(mdUrl(), 'Markdown link copied'); }
   });
 
   // The toast names what was copied (from the button's label), and the button shows a check for a moment.
-  $$('[data-copy-target]').forEach((b) => b.addEventListener('click', async () => {
+  $$('[data-copy-target], [data-copy-code]').forEach((b) => b.addEventListener('click', async () => {
     const what = b.getAttribute('aria-label').replace(/^Copy /, '').replace(/^the (.)/, (_, c) => c.toUpperCase());
-    if (!(await copy($('#' + b.dataset.copyTarget).textContent, `${what} copied`))) return;
+    const source = 'copyCode' in b.dataset ? $('pre', b.closest('.example')) : $('#' + b.dataset.copyTarget);
+    if (!(await copy(source.textContent, `${what} copied`))) return;
     const icon = $('use', b);
     icon.setAttribute('href', '#i-check');
     clearTimeout(b.copiedTimer);
@@ -634,69 +645,76 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
   });
 
   // Each note sits level with the line it explains; a note pushed down by the one above gets a bent leader.
-  const plate = $('.plate');
-  const noteList = $('.notes', plate);
-  const notes = $$('li', noteList);
-  const lead = $('.lead', plate);
-  const example = plate.closest('.example');
-  const pre = $('pre', plate);
+  // Each example is laid out on its own: its code's width decides whether its notes stand beside it or go under it.
   const NOTES_MIN = 220;
-  const longestLine = Math.max(...pre.textContent.split('\n').map((l) => l.length));
-  const charWidth = () => {
-    const probe = document.createElement('span');
-    probe.style.position = 'absolute';
-    probe.textContent = '0'.repeat(50);
-    pre.append(probe);
-    const w = probe.getBoundingClientRect().width / 50;
-    probe.remove();
-    return w;
-  };
-  const codeEdges = () => {
-    const stacked = example.classList.contains('stack');
-    pre.classList.toggle('more-left', stacked && pre.scrollLeft > 2);
-    pre.classList.toggle('more-right', stacked && pre.scrollLeft < pre.scrollWidth - pre.clientWidth - 2);
-  };
-  pre.addEventListener('scroll', codeEdges, { passive: true });
-  // Screen readers don't get the leaders, so each note says which line of the code it is about.
-  notes.forEach((li, i) => {
-    const range = document.createRange();
-    range.setStart(pre, 0);
-    range.setEndBefore($(`.hl[data-n="${i + 1}"]`, plate));
-    $('b', li).insertAdjacentHTML('afterbegin', `<span class="vh">Line ${range.toString().split('\n').length}: </span>`);
-  });
-  const layoutPlate = () => {
-    // The code's width comes from its longest line, so the choice is the same whichever way the plate is laid out.
-    const codeWidth = longestLine * charWidth() + 2 * parseFloat(getComputedStyle(pre).paddingLeft);
-    example.classList.toggle('stack', example.clientWidth - codeWidth < NOTES_MIN);
-    codeEdges();
-    if (getComputedStyle(plate).getPropertyValue('--side').trim() !== '1') {
-      notes.forEach((li) => { li.style.top = ''; });
-      noteList.style.minHeight = '';
-      lead.innerHTML = '';
+  const setupExample = (example) => {
+    const plate = $('.plate', example);
+    const pre = $('pre', plate);
+    const noteList = $('.notes', plate);
+    const codeEdges = () => {
+      pre.classList.toggle('more-left', pre.scrollLeft > 2);
+      pre.classList.toggle('more-right', pre.scrollLeft < pre.scrollWidth - pre.clientWidth - 2);
+    };
+    pre.addEventListener('scroll', codeEdges, { passive: true });
+    if (!noteList) {
+      new ResizeObserver(codeEdges).observe(pre);
       return;
     }
-    const pr = plate.getBoundingClientRect();
-    const offset = noteList.getBoundingClientRect().top - pr.top;
-    let floor = 0;
-    let svg = '';
+    const notes = $$('li', noteList);
+    const lead = $('.lead', plate);
+    const chip = (i) => $(`.hl[data-n="${i + 1}"]`, plate);
+    const longestLine = Math.max(...pre.textContent.split('\n').map((l) => l.length));
+    const charWidth = () => {
+      const probe = document.createElement('span');
+      probe.style.position = 'absolute';
+      probe.textContent = '0'.repeat(50);
+      pre.append(probe);
+      const w = probe.getBoundingClientRect().width / 50;
+      probe.remove();
+      return w;
+    };
+    // Screen readers don't get the leaders, so each note says which line of the code it is about.
     notes.forEach((li, i) => {
-      const line = $(`.hl[data-n="${i + 1}"]`, plate).getBoundingClientRect();
-      const y = Math.round(line.top + line.height / 2 - pr.top) + 0.5;
-      const top = Math.max(Math.round(y - 12 - offset), floor);
-      li.style.top = top + 'px';
-      floor = top + li.offsetHeight + 18;
-      const n = $('.n', li).getBoundingClientRect();
-      const x1 = Math.round(line.right - pr.left) + 10;
-      const xc = Math.round(n.left - pr.left);
-      const cy = top + 12 + offset + 0.5;
-      const path = cy === y ? `M${x1} ${y}H${xc}` : `M${x1} ${y}H${xc - 28}L${xc} ${cy}`;
-      svg += `<path d="${path}"/><circle cx="${x1}" cy="${y}" r="2.5"/>`;
+      const range = document.createRange();
+      range.setStart(pre, 0);
+      range.setEndBefore(chip(i));
+      $('b', li).insertAdjacentHTML('afterbegin', `<span class="vh">Line ${range.toString().split('\n').length}: </span>`);
     });
-    noteList.style.minHeight = floor + 'px';
-    lead.innerHTML = svg;
+    const layout = () => {
+      // The code's width comes from its longest line, so the choice is the same whichever way the plate is laid out.
+      const codeWidth = longestLine * charWidth() + 2 * parseFloat(getComputedStyle(pre).paddingLeft);
+      example.classList.toggle('stack', example.clientWidth - codeWidth < NOTES_MIN);
+      codeEdges();
+      if (getComputedStyle(plate).getPropertyValue('--side').trim() !== '1') {
+        notes.forEach((li) => { li.style.top = ''; });
+        noteList.style.minHeight = '';
+        lead.innerHTML = '';
+        return;
+      }
+      const pr = plate.getBoundingClientRect();
+      const offset = noteList.getBoundingClientRect().top - pr.top;
+      let floor = 0;
+      let svg = '';
+      notes.forEach((li, i) => {
+        const line = chip(i).getBoundingClientRect();
+        const y = Math.round(line.top + line.height / 2 - pr.top) + 0.5;
+        const top = Math.max(Math.round(y - 12 - offset), floor);
+        li.style.top = top + 'px';
+        floor = top + li.offsetHeight + 18;
+        const n = $('.n', li).getBoundingClientRect();
+        const x1 = Math.round(line.right - pr.left) + 10;
+        const xc = Math.round(n.left - pr.left);
+        const cy = top + 12 + offset + 0.5;
+        const path = cy === y ? `M${x1} ${y}H${xc}` : `M${x1} ${y}H${xc - 28}L${xc} ${cy}`;
+        svg += `<path d="${path}"/><circle cx="${x1}" cy="${y}" r="2.5"/>`;
+      });
+      noteList.style.minHeight = floor + 'px';
+      lead.innerHTML = svg;
+    };
+    new ResizeObserver(layout).observe(plate);
+    document.fonts.ready.then(layout);
   };
-  new ResizeObserver(layoutPlate).observe(plate);
-  document.fonts.ready.then(layoutPlate);
+  $$('.example').forEach(setupExample);
 
   const pageTitle = $('h1').textContent.trim();
   const thanks = $('.thanks');
