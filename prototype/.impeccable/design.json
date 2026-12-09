@@ -297,7 +297,7 @@
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Prose in fg-dim, max 36em, 20px between paragraphs. A note paragraph (.prose .note) is italic, max 32em (544px, about 75 characters). Prose paragraphs, plate notes and the feedback reply use text-wrap: pretty."
+        "purpose": "Prose in fg-dim, max 36em, 20px between paragraphs. Lists and asides keep the same 36em edge. Prose paragraphs, plate notes and the feedback reply use text-wrap: pretty."
       },
       "panel-title": {
         "displayName": "Panel title",

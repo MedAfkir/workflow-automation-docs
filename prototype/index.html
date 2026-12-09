@@ -147,17 +147,42 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 /* the lede keeps the body's 612px measure, so the first two blocks share a right edge */
 .prose .lede{max-width:30.6em;font-size:20px;line-height:1.55;color:var(--fg)}
 .prose h2{margin:56px 0 12px;font-size:26px;line-height:1.25;font-weight:700;letter-spacing:-.015em;color:var(--fg)}
-.prose h2 .anchor{display:inline-grid;place-items:center;width:28px;height:28px;margin-left:6px;vertical-align:-2px;border-radius:8px;color:var(--fg-mute);opacity:0;transition:opacity .15s,color .15s,background-color .15s}
-.prose h2 .anchor .i{width:18px;height:18px}
-.prose h2:hover .anchor,.prose h2 .anchor:focus-visible{opacity:1}
-@media (hover:hover){.prose h2 .anchor:hover{background:var(--hover);color:var(--fg)}}
+.prose h3{margin:40px 0 8px;font-size:20px;line-height:1.35;font-weight:700;letter-spacing:-.01em;color:var(--fg);text-wrap:balance}
+.prose h2+h3{margin-top:20px}
+.prose :is(h2,h3) .anchor{display:inline-grid;place-items:center;width:28px;height:28px;margin-left:6px;vertical-align:-2px;border-radius:8px;color:var(--fg-mute);opacity:0;transition:opacity .15s,color .15s,background-color .15s}
+.prose :is(h2,h3) .anchor .i{width:18px;height:18px}
+.prose h3 .anchor{width:26px;height:26px;margin-left:4px;vertical-align:-3px}
+.prose :is(h2,h3):hover .anchor,.prose :is(h2,h3) .anchor:focus-visible{opacity:1}
+@media (hover:hover){.prose :is(h2,h3) .anchor:hover{background:var(--hover);color:var(--fg)}}
 /* without hover, the link stays in view */
-@media (hover:none){.prose h2 .anchor{opacity:1}}
+@media (hover:none){.prose :is(h2,h3) .anchor{opacity:1}}
 /* long code (a URL, a full type name) breaks anywhere rather than push the page sideways, and each piece keeps its chip */
 .prose code{font-family:var(--mono);font-size:.84em;padding:2px 5px;border-radius:5px;background:var(--raised);color:var(--fg);overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .prose pre code{font:inherit;padding:0;border-radius:0;background:none;color:inherit}
 /* italic packs more letters into a line, so a note gets a shorter measure (about 75 characters) */
-.prose .note{max-width:32em;font-style:italic;color:var(--fg-dim)}
+/* lists keep the paragraph's measure and ink; markers hang in a 1.3em indent, in mute ink */
+.prose :is(ul,ol){max-width:36em;margin:0 0 20px;padding-left:1.3em;color:var(--fg-dim)}
+.prose li{padding-left:.35em;text-wrap:pretty}
+.prose li+li{margin-top:8px}
+.prose li>:is(ul,ol){margin:8px 0 0}
+.prose li>p{margin:0}
+.prose li>p+p{margin-top:8px}
+.prose li::marker{color:var(--fg-mute)}
+.prose ol>li::marker{font-weight:700;font-variant-numeric:tabular-nums}
+/* a quotation (an error message, a line from a spec) is set in by a hairline; italic stays the note's */
+.prose blockquote{max-width:34em;margin:0 0 20px;padding:2px 0 2px 20px;border-left:1px solid var(--line-strong);color:var(--fg-dim)}
+.prose blockquote p{margin:0 0 12px}
+.prose blockquote>:last-child{margin-bottom:0}
+/* an aside sits in a hairline frame under its label; Careful is told apart by full ink, a tint and a triangle, never a second hue */
+.aside{max-width:36em;margin:4px 0 24px;padding:14px 18px 16px;border:1px solid var(--line);border-radius:10px}
+.prose .aside-head{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:15px;font-weight:700;line-height:1.4;color:var(--fg)}
+.aside-head .i{width:17px;height:17px;color:var(--fg-mute)}
+.prose .aside p:not(.aside-head){margin:0;font-size:16px;line-height:1.6;color:var(--fg-dim)}
+.prose .aside p:not(.aside-head)+p{margin-top:8px}
+.aside[data-kind="careful"]{background:var(--raised);border-color:var(--line-strong)}
+.aside[data-kind="careful"] .aside-head .i{color:var(--fg)}
+.prose .aside[data-kind="careful"] p{color:var(--fg)}
+.prose .aside[data-kind="careful"] code{background:var(--bg)}
 .table{width:100%;margin:20px 0 22px;border-collapse:collapse}
 .table th{padding:0 16px 10px 0;border-bottom:1px solid var(--line-strong);text-align:left;font-size:14.5px;font-weight:700;color:var(--fg)}
 .table td{padding:13px 16px 13px 0;border-bottom:1px solid var(--line);vertical-align:top;font-size:16px;line-height:1.5;color:var(--fg-dim)}
@@ -165,7 +190,7 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 .table td.none{font-style:italic;color:var(--fg-mute)}
 
 /* the annotated example: YAML on the left, a leader from each line that matters to its note on the right */
-.example{--w:min(820px,100cqi + 96px);width:var(--w);margin:32px 0 8px calc((min(720px,100cqi) - var(--w)) / 2);border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.example{--w:min(820px,100cqi + 96px);width:var(--w);margin:32px 0 32px calc((min(720px,100cqi) - var(--w)) / 2);border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
 /* a long file name wraps and the bar grows with it */
 .example-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;padding:4px 6px 4px 18px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12.5px;color:var(--fg-dim)}
 .example-bar span{min-width:0;overflow-wrap:anywhere;line-height:1.45}
@@ -307,11 +332,11 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 }
 /* the content's controls take a 44px tap on touch screens without changing their look */
 @media (pointer:coarse){
-  .btn,.choice,.example-bar .icon-btn,.cmd .icon-btn,.prose h2 .anchor{position:relative}
+  .btn,.choice,.example-bar .icon-btn,.cmd .icon-btn,.prose :is(h2,h3) .anchor{position:relative}
   .btn::before,.choice::before{content:"";position:absolute;inset:-4px 0}
   .example-bar .icon-btn::before,.cmd .icon-btn::before{content:"";position:absolute;inset:-5px}
   .mcp .close::before{content:"";position:absolute;inset:-7px}
-  .prose h2 .anchor::before{content:"";position:absolute;inset:-8px}
+  .prose :is(h2,h3) .anchor::before{content:"";position:absolute;inset:-8px}
   .meta a{padding:10px 0;margin:-10px 0}
 }
 /* drawer rows big enough for a thumb, on touch screens only */
@@ -326,6 +351,8 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
@@ -486,7 +513,7 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
             <tr><td><code>dependsOn: [a, b]</code></td><td>once <code>a</code> and <code>b</code> have both finished</td></tr>
           </tbody>
         </table>
-        <p class="note">A task can only depend on tasks in the same workflow. Name one that doesn't exist, or close a loop, and the editor flags it as you type; the engine won't publish it either.</p>
+        <div class="aside" role="note" data-kind="note"><p class="aside-head"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>Note</p><p>A task can only depend on tasks in the same workflow. Name one that doesn't exist, or close a loop, and the editor flags it as you type; the engine won't publish it either.</p></div>
 
         <h2 id="side-by-side">Running things side by side</h2>
         <p>I'd reach for <code>dependsOn: []</code> whenever a task talks to a different system than its neighbours. Two calls to unrelated APIs gain nothing from queuing, and you'll see it in the execution's graph: both tasks run at the same time.</p>
@@ -602,7 +629,7 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
   }));
 
   // Each section heading carries a link to itself; following it also copies the address.
-  $$('.prose h2[id]').forEach((h) => {
+  $$('.prose :is(h2,h3)[id]').forEach((h) => {
     const a = document.createElement('a');
     a.className = 'anchor';
     a.href = `#${h.id}`;

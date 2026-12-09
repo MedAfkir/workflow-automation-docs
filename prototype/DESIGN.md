@@ -34,6 +34,12 @@ typography:
     fontWeight: 700
     lineHeight: 1.25
     letterSpacing: "-0.015em"
+  subhead:
+    fontFamily: "Source Serif 4, Georgia, serif"
+    fontSize: "20px"
+    fontWeight: 700
+    lineHeight: 1.35
+    letterSpacing: "-0.01em"
   lede:
     fontFamily: "Source Serif 4, Georgia, serif"
     fontSize: "20px"
@@ -189,6 +195,16 @@ components:
     textColor: "{colors.fg}"
     rounded: "{rounded.md}"
     padding: "10px 16px"
+  aside:
+    backgroundColor: "transparent"
+    textColor: "{colors.fg-dim}"
+    rounded: "{rounded.md}"
+    padding: "14px 18px 16px"
+  aside-careful:
+    backgroundColor: "{colors.raised}"
+    textColor: "{colors.fg}"
+    rounded: "{rounded.md}"
+    padding: "14px 18px 16px"
   section-link:
     backgroundColor: "transparent"
     textColor: "{colors.fg-mute}"
@@ -259,9 +275,10 @@ The search dialog's backdrop is a fixed `oklch(0.2 0.01 195 / .55)` in both them
 ### Hierarchy
 - **Display** (700, 48px, 1.05, -0.025em, balanced wrap): the chapter title, once per page, sharing its line with the page actions. 38px under 900px.
 - **Headline** (700, 26px, 1.25, -0.015em): section heads in the article; each is an entry in the rail. 56px above, 12px below.
+- **Subhead** (700, 20px, 1.35, -0.01em, balanced wrap): sub-headings inside a section (`h3`), not in the rail. 40px above (20px right under a section head), 8px below.
 - **Lede** (400, 20px, 1.55, `fg`): the opening paragraph, which states the rule. Capped at 30.6em (612px, the body's 36em at 17px), so the lede and the paragraph under it share a right edge. 19px under 900px.
 - **Title** (700, 19px, 1.3): chapter names in the Previous / Next row.
-- **Body** (400, 17px, 1.7, `fg-dim`): prose, capped at 36em, 20px between paragraphs. A note paragraph (`.prose .note`, an aside) is italic and capped at 32em (544px, about 75 characters), since italic packs more letters into a line. Prose paragraphs, the plate's notes and the feedback reply wrap with `text-wrap: pretty`, so none ends on a lone word.
+- **Body** (400, 17px, 1.7, `fg-dim`): prose, capped at 36em, 20px between paragraphs. Lists and quotations keep the same measure and ink (see Components). Prose paragraphs, the plate's notes and the feedback reply wrap with `text-wrap: pretty`, so none ends on a lone word.
 - **Panel title** (700, 16px, 1.4, `fg`): the MCP panel's heading and the feedback question.
 - **Cell** (400, 16px, 1.5, `fg-dim`): table cells.
 - **Note** (400, 15px, 1.5): the plate's notes (their heading 700 at 15px / 22px), the toast, search results, the feedback reply.
@@ -278,13 +295,13 @@ The 24px number chips use the reading font at 13px / 700 with tabular figures (1
 
 **The Mono Is For Machines Rule.** Mono is used for code, property names, file names, commands and keys, and for nothing else: not navigation, not labels, not buttons.
 
-**The Reading Measure Rule.** Paragraphs stop at 36em (612px at 17px) inside a 720px column; the lede stops at the same 612px (30.6em at 20px), and an italic note at 32em.
+**The Reading Measure Rule.** Paragraphs stop at 36em (612px at 17px) inside a 720px column; the lede stops at the same 612px (30.6em at 20px), and lists and asides at the same edge.
 
 ## Layout
 
 A sticky 56px masthead over a three-column grid: a 264px chapter sidebar (sticky, scrolling on its own, hairline on the right), the article in a 720px column centered in the remaining space (padding 56px 64px 96px), and a 248px "On this page" rail (sticky, padding 56px 24px 40px 8px). The masthead's first column is also 264px so the wordmark sits over the sidebar; the search trigger (440px max) starts 56px into the middle column; the theme toggle and GitHub link sit on the right.
 
-The article flows: title row (title and page actions, wrapping with 16px / 24px gaps, 28px below), lede, prose, the plate, a table, more sections, then the article end: feedback (72px above, hairline on top), metadata (edit link and updated date, 28px above, 40px below), and the Previous / Next pager (hairline on top, two equal columns).
+The article flows: title row (title and page actions, wrapping with 16px / 24px gaps, 28px below), lede, prose, the plate (32px above and below; a section head's 56px wins over it), a table, more sections, then the article end: feedback (72px above, hairline on top), metadata (edit link and updated date, 28px above, 40px below), and the Previous / Next pager (hairline on top, two equal columns).
 
 The plate breaks out of the column: it is up to 820px wide (`min(820px, 100cqi + 96px)`), centered on the 720px column through a negative margin, so it reaches about 50px past each side of the text.
 
@@ -306,7 +323,7 @@ The one `box-shadow` in the build is not elevation: the selected search result c
 ### Named Rules
 **The Flat Rule.** No drop shadow, blur or glow on any surface, in either theme. A floating panel is `surface` with a `line-strong` border and 12px corners, nothing more.
 
-**The No Card Rule.** Groups of links (the pager, the rail, the sidebar, the plate's notes) are never boxed into cards. The bordered containers are the plate, menus and dialogs, each with a job.
+**The No Card Rule.** Groups of links (the pager, the rail, the sidebar, the plate's notes) are never boxed into cards. The bordered containers are the plate, the asides, menus and dialogs, each with a job.
 
 ## Shapes
 
@@ -348,8 +365,17 @@ The page names its Markdown source once, in the head: `<link rel="alternate" typ
 ### Tables
 Full width, collapsed, no outer border. Column heads 14.5px / 700 over a `line-strong` rule; rows separated by `line`; cells 16px / 1.5 in `fg-dim`. The first column is in `fg` (42% wide on desktop, its natural width on phones, where long code wraps so the table always fits the screen) and in the reading font like the rest; code in any cell is the prose chip (`<code>`), and an empty-case cell (`td.none`) is italic in `fg-mute`.
 
+### Lists and quotations
+Lists keep the paragraph's measure (36em) and `fg-dim` ink, 20px below like a paragraph. Markers hang in a 1.3em indent with .35em before the text, in `fg-mute`; numbers are 700 with tabular figures. Items are 8px apart, and a nested list starts 8px under its item. A quotation (`blockquote`: an error message, a line from a spec) is set in 20px behind a 1px `line-strong` hairline, capped at 34em, upright: italic is never used for emphasis blocks.
+
+### Asides
+Something a reader may skip (Note) or must not miss (Careful) sits in an aside: `<div class="aside" role="note" data-kind="note|careful">`, a label line, then one or more paragraphs. It is capped at 36em, with a 1px hairline frame, 10px corners and 14px 18px 16px padding, 4px above and 24px below. The label line is a 17px icon, 8px, then the word, in 15px / 700 `fg`; the paragraphs are 16px / 1.6, 8px apart.
+
+- **Note:** an info icon in `fg-mute`, a `line` frame on the ground, text in `fg-dim`.
+- **Careful:** for what can't be undone or reaches past the workflow (killing an execution, deleting a secret). A triangle icon in `fg`, a `line-strong` frame on the `raised` tint, text in `fg`. Inline code inside it sits on a `bg` chip, so the chip still shows on the tint. It is told apart by ink, tint and icon, never by a second hue.
+
 ### Section links
-Each section head (`.prose h2[id]`) carries a link to itself after its text: the link icon at 18px in a 28px box with 8px corners, `fg-mute`, 6px after the heading. It is hidden until the heading is hovered or the link focused, and always shown on devices without hover; on hover-capable devices it takes the `hover` ground and `fg`. Following it moves to the section and also copies the section's address, with the toast "Link to this section copied".
+Each section head and sub-heading with an id (`.prose h2[id]`, `.prose h3[id]`) carries a link to itself after its text: the link icon at 18px in a 28px box with 8px corners (26px, 4px after the text, on a sub-heading), `fg-mute`, 6px after the heading. It is hidden until the heading is hovered or the link focused, and always shown on devices without hover; on hover-capable devices it takes the `hover` ground and `fg`. Following it moves to the section and also copies the section's address, with the toast "Link to this section copied".
 
 ### Toast
 A one-line confirmation after a copy or a share that names what happened ("Page copied as Markdown", "Link to this section copied", "morning-issues.yaml copied"), bottom-center 24px from the edge: `surface`, `line-strong` border, 10px corners, 15px text. It sizes to its message (`width: max-content`, at most `100vw - 32px`), so a confirmation stays on one line on a phone. It fades in and rises 8px, and leaves after 2.2s.
@@ -382,6 +408,7 @@ The theme is set before first paint from the stored choice (`localStorage.theme`
 - **Do** keep teal on its short list: the current chapter's segment in the sidebar, the current section's segment in "On this page", plate leaders and chips, focus, pressed feedback choice, Next, the mark's end node.
 - **Do** separate with hairlines and one tonal step; float a panel as `surface` with a `line-strong` border.
 - **Do** draw the "On this page" rail as a compact list on a hairline (done, current, pending), the current entry marked by a 2px teal segment, as a column above 1240px and a sticky strip below it.
+- **Do** put a caution in a Careful aside and a skippable remark in a Note; tell them apart by ink, tint and icon.
 - **Do** draw new icons inline in the one SVG family (24px grid, 1.75 stroke, round caps and joins).
 - **Do** cut transitions to zero under `prefers-reduced-motion`.
 
