@@ -86,7 +86,8 @@ kbd{font-family:var(--mono);font-size:11px;line-height:1;padding:3px 6px;border:
 .masthead .nav-toggle{display:none}
 
 /* layout */
-.layout{display:grid;grid-template-columns:264px minmax(0,1fr) 248px;align-items:start}
+/* just above 1240px the rail gives up width before the article does, so the article keeps 640px and an example keeps its notes beside the code */
+.layout{display:grid;grid-template-columns:264px minmax(0,1fr) clamp(200px,100% - 1032px,248px);align-items:start}
 .sidebar{position:sticky;top:var(--masthead);height:calc(100vh - var(--masthead));overflow-y:auto;scroll-padding:var(--fade-top) 0 var(--fade-bottom);padding:28px 14px 16px;border-right:1px solid var(--line);scrollbar-width:thin;transition:--fade-top .15s,--fade-bottom .15s}
 /* where more chapters are hidden above or below, the edge fades into the ground */
 @property --fade-top{syntax:"<length>";inherits:true;initial-value:40px}
@@ -254,7 +255,13 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 .pager .next .dir{color:var(--accent)}
 
 /* on this page: a compact list on a hairline; the section being read holds the teal segment */
-.toc{position:sticky;top:var(--masthead);padding:56px 24px 40px 8px}
+/* a list taller than the window scrolls on its own; where entries are hidden above or below, the edge fades into the ground, as in the sidebar */
+.toc{position:sticky;top:var(--masthead);max-height:calc(100vh - var(--masthead));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:56px 24px 40px 8px}
+.toc::before,.toc::after{content:"";position:sticky;z-index:1;display:block;pointer-events:none;opacity:0;transition:opacity .2s}
+/* the sticky offsets and margins cancel the 56px top and 40px bottom padding, so each fade sits on the visible edge and takes no room */
+.toc::before{top:-56px;height:40px;margin:-56px 0 16px;background:linear-gradient(var(--bg) 30%,transparent)}
+.toc::after{bottom:-40px;height:48px;margin:-8px 0 -40px;background:linear-gradient(transparent,var(--bg) 70%)}
+.toc.more-above::before,.toc.more-below::after{opacity:1}
 .toc h2{margin:0;font-size:13.5px;font-weight:700;line-height:1.5}
 .rail{list-style:none;margin:10px 0 0;padding:0}
 .rail a{display:block;padding:3px 0 3px 13px;border-left:1px solid var(--line-strong);font-size:13.5px;line-height:1.45;color:var(--fg-dim);text-decoration:none;transition:color .2s,border-color .2s}
@@ -292,13 +299,17 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
   .toc-inline .wrap{max-width:720px;margin:0 auto}
   .toc-inline summary{display:block;padding:0 64px;cursor:pointer;list-style:none}
   .toc-inline summary::-webkit-details-marker{display:none}
+  /* the strip's 72px of scroll padding would count its own stuck row and entries as hidden, so focusing them would scroll the page;
+     the panel takes the 72px back for its own scrolling, so an entry it scrolls to still shows whole */
+  .toc-inline :is(summary,a){scroll-margin-top:-72px}
+  .toc-inline summary:focus-visible{outline-offset:-2px}
   .toc-inline summary .wrap{display:flex;align-items:center;gap:12px;height:46px;font-size:15px;line-height:1.4;font-weight:700}
   .toc-inline .label{flex:none;font-weight:400;color:var(--fg-mute)}
   .toc-inline .mark{width:2px;height:18px;flex:none;background:var(--accent)}
   .toc-inline [data-toc-current]{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .toc-inline summary .i{color:var(--fg-mute);transition:transform .2s var(--ease)}
   .toc-inline[open] summary .i{transform:rotate(180deg)}
-  .toc-inline .panel{max-height:calc(100vh - var(--masthead) - 47px);overflow-y:auto;padding:0 64px 10px;border-top:1px solid var(--line)}
+  .toc-inline .panel{max-height:calc(100vh - var(--masthead) - 47px);overflow-y:auto;scroll-padding-top:72px;padding:0 64px 10px;border-top:1px solid var(--line)}
   .toc-inline .rail{margin:0;padding:10px 0 6px}
   .toc-inline .rail a{padding-top:7px;padding-bottom:7px;font-size:15px}
 }
@@ -457,12 +468,7 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
     <details class="toc-inline">
       <summary><span class="wrap"><span class="label">On this page<span class="vh">:</span></span><span class="mark" aria-hidden="true"></span><span data-toc-current>Overview</span><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></span></summary>
       <div class="panel"><div class="wrap">
-          <ol class="rail">
-            <li data-state="current"><a href="#top">Overview</a></li>
-            <li data-state="pending"><a href="#three-ways">Three ways to say it</a></li>
-            <li data-state="pending"><a href="#side-by-side">Running things side by side</a></li>
-            <li data-state="pending"><a href="#several">Waiting for several tasks</a></li>
-          </ol>
+          <ol class="rail"></ol>
       </div></div>
     </details>
     <article class="article" id="top">
@@ -572,12 +578,7 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
 
   <aside class="toc" aria-labelledby="toc-title">
     <h2 id="toc-title">On this page</h2>
-    <ol class="rail">
-      <li data-state="current"><a href="#top">Overview</a></li>
-      <li data-state="pending"><a href="#three-ways">Three ways to say it</a></li>
-      <li data-state="pending"><a href="#side-by-side">Running things side by side</a></li>
-      <li data-state="pending"><a href="#several">Waiting for several tasks</a></li>
-    </ol>
+    <ol class="rail"></ol>
   </aside>
 </div>
 
@@ -830,26 +831,93 @@ h1{margin:0;font-size:48px;line-height:1.05;font-weight:700;letter-spacing:-.025
     }
   }));
 
-  const rails = $$('.rail').map((ol) => $$('li', ol));
-  const targets = rails[0].map((li) => $($('a', li).getAttribute('href')));
+  // "On this page": both lists (the rail and the strip's) are built from the chapter's section heads, after "Overview"
+  // for the page top, so they always match the page and each other.
+  const heads = [$('#top'), ...$$('.prose h2[id]')];
+  const toc = $('.toc');
   const tocInline = $('.toc-inline');
   const currentLabel = $('[data-toc-current]', tocInline);
-  $$('a', tocInline).forEach((a) => a.addEventListener('click', () => { tocInline.open = false; }));
-  const spy = () => {
-    const line = window.innerHeight * 0.3;
-    let current = 0;
-    targets.forEach((t, i) => { if (t.getBoundingClientRect().top - line <= 0) current = i; });
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = targets.length - 1;
-    rails.forEach((items) => items.forEach((li, i) => {
-      li.dataset.state = i < current ? 'done' : i === current ? 'current' : 'pending';
-      const a = $('a', li);
-      i === current ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current');
-    }));
-    currentLabel.textContent = $('a', rails[0][current]).textContent.trim();
-  };
+  const closeToc = (focus) => { tocInline.open = false; if (focus) $('summary', tocInline).focus(); };
   let ticking = false;
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { spy(); ticking = false; }); } }, { passive: true });
+  const queueSpy = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { spy(); ticking = false; }); } };
+  // A section the reader jumps to stays current until they scroll on, even one too short to reach the line.
+  let pinned = -1;
+  const pin = (i) => { pinned = i; queueSpy(); };
+  const unpin = () => { pinned = -1; };
+  const [stripItems, railItems] = [tocInline, toc].map((box) => {
+    const ol = $('.rail', box);
+    ol.replaceChildren(...heads.map((h, i) => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = `#${h.id}`;
+      a.textContent = i ? h.textContent.trim() : 'Overview';
+      a.addEventListener('click', () => { pin(i); closeToc(false); });
+      li.append(a);
+      return li;
+    }));
+    return [...ol.children];
+  });
+  addEventListener('wheel', unpin, { passive: true });
+  addEventListener('touchmove', unpin, { passive: true });
+  addEventListener('keydown', (e) => { if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key)) unpin(); });
+  // A section link, a search result or the page's own address pins its section the same way.
+  const pinHash = () => {
+    let id = location.hash.slice(1);
+    try { id = decodeURIComponent(id); } catch {}
+    const i = heads.findIndex((h) => h.id === id);
+    if (i >= 0) pin(i);
+  };
+  addEventListener('hashchange', pinHash);
+  // The browser scrolls to the address's section while the page loads, so its pin waits for the load.
+  addEventListener('load', pinHash);
+
+  const tocEdges = () => {
+    toc.classList.toggle('more-above', toc.scrollTop > 8);
+    toc.classList.toggle('more-below', toc.scrollTop < toc.scrollHeight - toc.clientHeight - 8);
+  };
+  // Scroll the rail itself, never the page, so the current entry sits a third of the way down, clear of the
+  // 40px top and 48px bottom fades.
+  let shown = -1;
+  const showCurrentSection = () => {
+    const box = toc.getBoundingClientRect();
+    const entry = railItems[shown].getBoundingClientRect();
+    if (box.height && (entry.top < box.top + 40 || entry.bottom > box.bottom - 48)) toc.scrollTop += entry.top - box.top - toc.clientHeight / 3;
+    tocEdges();
+  };
+  toc.addEventListener('scroll', tocEdges, { passive: true });
+
+  const spy = () => {
+    const tops = heads.map((h) => h.getBoundingClientRect().top);
+    // A pin lets go once its head leaves the window, as after dragging the scrollbar.
+    if (pinned >= 0 && (tops[pinned] < 0 || tops[pinned] > innerHeight)) pinned = -1;
+    let current = pinned;
+    if (current < 0) {
+      // A section is current once its head passes a line 30% down the window, never above where a jump leaves a head.
+      let line = Math.max(innerHeight * 0.3, parseFloat(getComputedStyle(root).scrollPaddingTop) + 8);
+      // Near the end, where the last heads can no longer scroll up to the line, the line slides down to meet them,
+      // just far enough that the last head crosses it at the bottom of the page; a page that doesn't scroll keeps "Overview".
+      const max = root.scrollHeight - root.clientHeight;
+      const left = Math.max(0, max - scrollY - 2);
+      const short = tops.at(-1) - (max - scrollY) + 4 - line;
+      if (max > 2 && short > 0) line += short * Math.max(0, 1 - left / Math.min(short, max));
+      current = 0;
+      tops.forEach((t, i) => { if (t <= line) current = i; });
+    }
+    [stripItems, railItems].forEach((items) => items.forEach((li, i) => {
+      li.dataset.state = i < current ? 'done' : i === current ? 'current' : 'pending';
+      i === current ? li.firstChild.setAttribute('aria-current', 'location') : li.firstChild.removeAttribute('aria-current');
+    }));
+    currentLabel.textContent = stripItems[current].textContent;
+    if (current !== shown) { shown = current; showCurrentSection(); }
+  };
+  addEventListener('scroll', queueSpy, { passive: true });
+  addEventListener('resize', () => { shown = -1; queueSpy(); });
   spy();
+
+  // The open strip goes away like the page menu: Escape (focus back on its row), focus moving elsewhere, or a click outside it.
+  tocInline.addEventListener('keydown', (e) => { if (e.key === 'Escape' && tocInline.open) { e.preventDefault(); closeToc(true); } });
+  tocInline.addEventListener('focusout', (e) => { if (e.relatedTarget && !tocInline.contains(e.relatedTarget)) closeToc(false); });
+  document.addEventListener('click', (e) => { if (tocInline.open && !tocInline.contains(e.target)) closeToc(false); });
 
   const dialog = $('.search');
   const q = $('#q');
